@@ -63,6 +63,19 @@ export async function getRun(token) {
   try { return typeof r.result === 'string' ? JSON.parse(r.result) : r.result; } catch (e) { return null; }
 }
 
+// URL pública del panel. Vercel Cron (y a veces las funciones) ven en req.url
+// la URL interna del deploy (slack-incident-agent-xxxx-….vercel.app), que está
+// protegida con el login de Vercel: desde ahí /manual devuelve la página de
+// login y la rutina en la nube no puede devolver las notas. Por eso se usa
+// siempre el dominio de producción.
+export function publicOrigin(origin) {
+  const env = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
+  if (env) return env;
+  const prod = (process.env.VERCEL_PROJECT_PRODUCTION_URL || '').trim();
+  if (prod) return `https://${prod.replace(/^https?:\/\//, '').replace(/\/+$/, '')}`;
+  return origin;
+}
+
 // Texto del manual (la página /manual sin etiquetas HTML). Es la fuente de
 // verdad de los protocolos: si se cambia el manual, los agentes lo siguen.
 export async function fetchManualText(origin) {
@@ -70,9 +83,12 @@ export async function fetchManualText(origin) {
     || (process.env.BASIC_AUTH_USER && process.env.BASIC_AUTH_PASS
       ? `${process.env.BASIC_AUTH_USER}:${process.env.BASIC_AUTH_PASS}` : '');
   const headers = creds ? { Authorization: `Basic ${Buffer.from(creds).toString('base64')}` } : {};
-  const res = await fetch(`${origin}/manual`, { headers, cache: 'no-store' });
-  if (!res.ok) throw new Error(`manual ${res.status}`);
+  const res = await fetch(`${origin}/manual`, { headers, cache: 'no-store', redirect: 'manual' });
+  if (!res.ok) throw new Error(`manual ${res.status} en ${origin}`);
   const html = await res.text();
+  if (/Log in to Vercel|vercel\.com\/login|_vercel_sso/i.test(html)) {
+    throw new Error(`manual protegido por el login de Vercel en ${origin}`);
+  }
   const body = html.replace(/[\s\S]*?<body[^>]*>/i, '');
   return body
     .replace(/<script[\s\S]*?<\/script>/gi, '')
@@ -160,7 +176,8 @@ async function hasPendingDraft(c, s) {
 }
 
 // cases: [{ channelId, ts, link, channelName, title }]. Devuelve { count, sessionUrl }.
-export async function launchAgents(origin, rawCases, { source = 'botón' } = {}) {
+export async function launchAgents(requestOrigin, rawCases, { source = 'botón' } = {}) {
+  const origin = publicOrigin(requestOrigin);
   const cases = (Array.isArray(rawCases) ? rawCases : [])
     .filter(c => c && /^[CDG][A-Z0-9]+$/.test(c.channelId || '') && /^\d+\.\d+$/.test(c.ts || ''))
     .slice(0, MAX_AGENT_CASES)
@@ -178,9 +195,11 @@ export async function launchAgents(origin, rawCases, { source = 'botón' } = {})
   const sc = state.cases || {};
   for (const c of cases) c.hasDraft = await hasPendingDraft(c, sc[c.caseId] || {});
 
+  // Sin manual no se lanza: los agentes no tendrían protocolos y los
+  // borradores de Slack no se pueden borrar. El error queda en lastSweep.
+  const manual = await fetchManualText(origin);
+  if (manual.length < 500) throw new Error(`manual vacío o incompleto (${manual.length} caracteres) en ${origin}`);
   const token = newRunToken();
-  let manual = '';
-  try { manual = await fetchManualText(origin); } catch (e) { manual = '(No se pudo leer el manual: ' + String(e.message || e) + ')'; }
   let temas = [];
   try { temas = await recentTemas(); } catch (e) {}
 
