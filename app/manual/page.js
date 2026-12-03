@@ -274,10 +274,53 @@ export default function ManualPage() {
         <h3><span className="badge badge-reembolso">💰 Reembolso</span></h3>
         <p><i>Aplica a hilos sobre reembolsos, devoluciones, cobros incorrectos o dobles cargos.</i></p>
         <div className="step reembolso">
-          <h4>Caso único — cualquier solicitud de reembolso</h4>
+          <h4>Reembolso · General (cualquier solicitud)</h4>
           <ol>
-            <li>Etiquetar a <b>Sílvia</b> en el hilo (ella lo gestiona end-to-end).</li>
+            <li>Etiquetar a <b>Sílvia</b> en el hilo (ella lo gestiona de principio a fin).</li>
             <li>Mover la tarjeta a <b>En progreso</b> (añade 👀 al hilo automáticamente).</li>
+          </ol>
+          <p><i>Claude nunca hace un reembolso: lo comprueba, lo deja escrito en el hilo y Sílvia lo ejecuta.</i></p>
+        </div>
+
+        <div className="step reembolso">
+          <h4>Reembolso · Señal de 50 € de lista prioritaria (o llamada prioritaria, es lo mismo)</h4>
+          <p><i>La señal de 50 € que se pagó para reservar la llamada de admisión (normalmente por Whop).</i></p>
+          <ol>
+            <li>Buscar la llamada en Airtable › ☎️ Llamadas y mirar «¿El lead ha asistido a la llamada?».</li>
+            <li><b>Se devuelve</b> solo si asistió a la llamada (= «Sí») y al final no entró en el programa. No hay fecha límite para pedirlo.</li>
+            <li><b>No se devuelve</b> si la canceló, no se presentó o no consta que asistiera.</li>
+            <li>Si hizo la llamada, compró el programa y pide el reembolso dentro de plazo → se le devuelve todo: el programa y los 50 €.</li>
+            <li>Las reservas normales (guardan la plaza hasta 12 meses, «Condiciones de reserva de plaza») <b>no</b> son reembolsables.</li>
+            <li>Si la señal no es de la lista prioritaria o el caso no está claro → no se decide: se le pasa a Joan.</li>
+            <li>Respuesta a Sílvia: cada email entre comillas de código, con ✅ o ❌, el motivo y la fecha de la llamada.</li>
+          </ol>
+        </div>
+
+        <div className="step reembolso">
+          <h4>Reembolso · Golden Ticket (7 €)</h4>
+          <ol>
+            <li>Solo se podía pedir hasta 7 días después del 3-nov (hasta el <b>10-nov</b>). Desde entonces <b>no se devuelve</b>.</li>
+            <li>Si lo piden fuera de plazo y abren disputa en Whop, preparar nuestra respuesta: las dos condiciones que pusimos y por qué no se cumple ninguna.</li>
+          </ol>
+        </div>
+
+        <div className="step reembolso">
+          <h4>Reembolso · Pagó con el método equivocado o quiere cambiar de método</h4>
+          <p><i>Ej.: alguien de LATAM pagó por Hotmart en 12 plazos, le cobró entero y quiere pagarlo a plazos; o quiere pasar a otra pasarela.</i></p>
+          <ol>
+            <li>Nunca se reembolsa primero: <b>primero paga con el método nuevo</b> y después le devolvemos lo anterior. Así no se nos va sin pagar.</li>
+            <li>Caso Hotmart: que pague la <b>primera de las 3 cuotas</b> de nuestra financiación interna (si eran 1.300 € en 12 plazos → 1.300 € en 3 plazos, primera cuota de unos 433 €).</li>
+            <li>Cuando esa primera cuota está cobrada → Sílvia le reembolsa lo que había pagado por error.</li>
+            <li>Después sigue con la segunda y la tercera cuota por la pasarela nueva.</li>
+          </ol>
+        </div>
+
+        <div className="step reembolso">
+          <h4>Reembolso · Disputas de Whop pendientes de resolver</h4>
+          <ol>
+            <li>Entrar en Whop › Centro de resoluciones y mirar por qué ha abierto la disputa cada persona.</li>
+            <li>Preparar ya nuestra respuesta (la contrapartida) para que no se alargue.</li>
+            <li>Por norma <b>no aceptamos</b> una disputa: si hay que devolver, preferimos hacer nosotros el reembolso (por Sílvia) antes que aceptar la resolución.</li>
           </ol>
         </div>
 
@@ -355,6 +398,101 @@ export default function ManualPage() {
           </ol>
         </div>
 
+        <div className="step acceso">
+          <h4>Acceso · El closer pide más plazo antes de pasar a recobro</h4>
+          <ol>
+            <li><b>Si el alumno aún no está pausado</b> (no es impago):
+              <ul>
+                <li>Marcar <b>«No es Impago»</b> en Leads. Así mantiene los accesos en todas partes.</li>
+                <li>Programar un follow-up al closer en el hilo <b>a los 2 días</b>, mencionándole: «¿Ya está listo el pago? ¿Cómo va?».</li>
+              </ul>
+            </li>
+            <li><b>Si ya está pausado</b> (iba a pasar a recobro) y el closer dice que lo gestiona él:
+              <ul>
+                <li>En Leads, <b>💼 Responsable Recobro = «Closer lo está gestionando»</b>.</li>
+                <li>Programar un follow-up al closer <b>a los 5 días</b>, mencionándole: «¿Lo pasamos ya a recobro o lo has podido recuperar?».</li>
+              </ul>
+            </li>
+            <li>Si no contesta, otro follow-up igual, y así hasta que conteste.</li>
+            <li>Si el closer dice que ya no puede recuperarlo → se pasa a Joan para que decida (pasar a recobro).</li>
+          </ol>
+        </div>
+
+        <div className="step acceso">
+          <h4>Acceso · El closer pide pausar y pasar a recobro</h4>
+          <ol>
+            <li>Si el closer lo dice claramente, se hace directamente, sin preguntar a Joan: en Leads, <b>💼 Responsable Recobro</b> y estado <b>«Pasado a Recobro»</b> (avisa solo a #división-recobros).</li>
+          </ol>
+        </div>
+
+        <div className="step acceso">
+          <h4>Acceso · Cuota atrasada de Whop (el closer pregunta si se reintenta)</h4>
+          <ol>
+            <li>Whop reintenta el cobro solo. Contestar al closer que sí y mirar en Airtable si ya entró el pago programado de Whop.</li>
+            <li>Si el pago ya está registrado → cuota cobrada, tarjeta a Hecho.</li>
+          </ol>
+        </div>
+
+        <div className="step acceso">
+          <h4>Acceso · Reactivar accesos tras pagar estando en recobro</h4>
+          <ol>
+            <li>Los días de acceso de alguien en impago <b>no se acumulan</b>: siguen corriendo mientras está pausado.</li>
+            <li><b>Si aún le quedan días de acceso</b> y paga → se le devuelven los accesos (pasos del Caso D).</li>
+            <li><b>Si ya no le quedan días</b> → aunque pague no se le devuelven: se le ofrece la <b>renovación</b>.</li>
+          </ol>
+        </div>
+
+        <div className="step acceso">
+          <h4>Acceso · Alumno en recobro dice que debe menos de lo que pone</h4>
+          <p><i>Lo revisa Joan, pero se le deja adelantado.</i></p>
+          <ol>
+            <li>Los pagos de Airtable los registra el equipo a mano: puede que pagara por una pasarela y nadie lo apuntara.</li>
+            <li>Mirar en Airtable con qué pasarela hizo sus pagos anteriores.</li>
+            <li>Dejar escrito en el hilo dónde hay que buscar un pago sin registrar con su email: <b>Whop</b>, <b>Hotmart</b> o <b>Sequra</b> (lo mira Joan); <b>TPV</b> o <b>transferencia</b> (se le pide a Sílvia).</li>
+          </ol>
+        </div>
+
+        <div className="step acceso">
+          <h4>Acceso · Pago no localizado <i>(borrador: falta que Joan lo confirme)</i></h4>
+          <p><i>El alumno manda un justificante, pero el pago no aparece en la pasarela.</i></p>
+          <ol>
+            <li>Pedir a Sílvia que lo busque por <b>fecha</b>, <b>importe</b> y los <b>4 últimos dígitos</b> de la tarjeta (en Redsys pueden ser otros, los del token), no solo por email. Si es de PayPal, por el código de transacción.</li>
+            <li>Si no aparece → el alumno sigue debiendo esa cuota: se le pide al closer otro justificante o que lo pague, y si no → recobro.</li>
+          </ol>
+        </div>
+
+        <h3><span className="badge badge-otro">💳 Pagos y finanzas</span></h3>
+
+        <div className="step otro">
+          <h4>Pagos · Cuota de Whop (u otra pasarela) que no se puede vincular al CRM</h4>
+          <p><i>Importante: alguien ha pagado y no sabemos quién es.</i></p>
+          <ol>
+            <li>Buscarlo en Leads por todas las vías: email, nombre y apellidos, fecha e importe del pago (cruzando con los pagos ya registrados), país o dirección de facturación.</li>
+            <li>Dejar en el hilo los candidatos encontrados, con lo que coincide de cada uno.</li>
+          </ol>
+        </div>
+
+        <div className="step otro">
+          <h4>Finanzas · Sílvia pregunta por un cargo de una herramienta</h4>
+          <ol>
+            <li>Herramientas de anuncios → se le pregunta a <b>Javier</b>.</li>
+            <li>Cualquier otra → en el documento de control de plataformas está con qué usuario se da de alta cada una. Con eso se sabe a qué buzón llegan sus facturas (ahora, el correo de hola@ en Hostinger).</li>
+            <li>Revisar la factura: que sea una herramienta que usamos y que el importe sea normal para el momento en que estamos.</li>
+            <li>Solo es incidencia si hay un cargo muy disparado o una plataforma que no tenemos contratada.</li>
+            <li>Respuesta a Sílvia siempre como borrador.</li>
+            <li>Revisar si un plan nos sale caro o se puede bajar lo hace Joan.</li>
+          </ol>
+        </div>
+
+        <div className="step otro">
+          <h4>No son casos para ficha</h4>
+          <p>
+            Se le dejan a Joan, sin borrador: revisión de un formulario nuevo, cambio de proveedor de correo,
+            por qué un caso pasó a recobro, encargos sobre alumnos, avisos en copia sin petición.
+            <b> Desistimiento con el curso ya empezado:</b> aún no hay criterio (lo tiene que confirmar Adrià).
+          </p>
+        </div>
+
         <h3><span className="badge badge-otro">📌 Otro</span></h3>
         <p><i>Preguntas del equipo sobre el CRM, dudas operativas, configuración, etc.</i></p>
         <p>
@@ -376,9 +514,9 @@ export default function ManualPage() {
             <li>Copiar el email del aviso y buscarlo en Slack para encontrar el hilo donde se avisó al closer del impago (normalmente en las divisiones de ventas o de recobros). Mirar también la ficha del alumno en Airtable (👤 Leads, enlace del aviso).</li>
             <li>Leer qué ha contestado el closer en ese hilo:
               <ul>
-                <li><b>Dice que lo pausemos y lo pasemos a recobro</b> → pausarlo y en la ficha poner <b>Estado = Pasado a Recobro</b>. (Lo hace Joan.)</li>
-                <li><b>No ha contestado</b> → mandarle un follow-up en ese mismo hilo, mencionándole: que el alumno sigue en impago y si lo pasamos a recobro o lo está gestionando él.</li>
-                <li><b>Dice que lo está gestionando él</b> → en la ficha, <b>💼 Responsable Recobro = el closer</b>. (Lo hace Joan.) No se pausa.</li>
+                <li><b>Dice que lo pasemos a recobro</b> → dejar un borrador en el hilo del aviso con lo que ha dicho el closer. Cuando Joan da el OK, en la ficha se pone <b>Estado = Pasado a Recobro</b>.</li>
+                <li><b>No ha contestado</b> → follow-up en ese mismo hilo, mencionándole: que el alumno sigue en impago y si lo pasamos a recobro o lo está gestionando él.</li>
+                <li><b>Dice que lo está gestionando él o pide más plazo</b> → ficha «El closer pide más plazo»: <b>💼 Responsable Recobro = «Closer lo está gestionando»</b> y follow-up al closer a los 5 días.</li>
                 <li><b>Dice que ha acordado otra fecha de pago y que está todo en orden</b> → no pausarlo. Nada más.</li>
               </ul>
             </li>
@@ -399,6 +537,7 @@ export default function ManualPage() {
         <div className="step otro">
           <h4>Auto follow-up · Informe mensual del Evergreen</h4>
           <p><i>Aviso «Informe Mensual del evergreen» (primer lunes de mes).</i></p>
+          <p><b>Ya no se hace (3-dic): este aviso se ignora y la tarjeta va a Hecho, sin borrador.</b> Se deja el método por si vuelve a hacer falta.</p>
           <ol>
             <li>Sacar de Airtable (base CRM ICO) los datos del Evergreen del <b>mes anterior</b>. Un lead es del Evergreen si su campaña UTM es <code>ico_evergreen</code> (los lead magnets de evergreen, <code>lm-…</code>, aparte; <code>ico_launch_05</code> es del lanzamiento y no cuenta). Datos: registros, leads, llamadas agendadas y hechas, ventas (número e importe) y, si se puede, la comparación con el mes de antes.</li>
             <li>Cómo sacarlo (todo de 👤 Leads, por mes de «Fecha Creación», hora de España): Evergreen = «UTM / campaign (from Registros) - First» contiene <code>ico_evergreen</code>, quitando los que pasaron a un lanzamiento («… - Last» distinta de ico_evergreen, o «Fuente de último registro» de lanzamiento). Agendaron = «☎️ Recount Llamadas agendadas» &gt; 0. Hechas = «➕☎️ Llamadas asistidas». No-shows = «☎️ Recount Llamadas No show». Canceladas = «➕☎️ Llamadas Canceladas». Ventas = «➕ Es venta» = 1. Facturado = «💵 Facturación total». Cobrado = «💵 Cash Collected total». Lead magnets (<code>lm-</code>) aparte. No usar la campaña de la tabla ☎️ Llamadas (viene vacía en las del Typeform).</li>

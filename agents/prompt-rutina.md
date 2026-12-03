@@ -21,12 +21,14 @@ Si hay más de 3 hilos, reparte el trabajo en subagentes en paralelo (un subagen
 
 1. **Lee el hilo entero** con `slack_read_thread` (canal + thread_ts).
 2. **¿Ya contestó Joan?** Joan es `U08N1C4B9PC`. Si el último mensaje con una petición ya tiene respuesta de Joan, no hagas borrador: resultado `sin_borrador` con la nota «Ya contestaste tú».
-3. **Identifica el caso** según el manual: Reembolso, Acceso (caso A, B, C o D), Auto follow-up (si el hilo es del canal `C0ABKTFKUB1`: recobro, copia de GetResponse, informe del Evergreen o Netelip) u Otro. Los avisos de ese canal los manda un bot y no tienen respuestas: el «hilo» es el propio aviso, y Joan no ha contestado salvo que haya un mensaje suyo debajo.
+3. **Identifica el caso** según el manual (usa el nombre exacto de la ficha, p. ej. «Reembolso · Señal de 50 €…», «Acceso · El closer pide más plazo…», «Pagos · …», «Finanzas · …»): Reembolso, Acceso, Pagos y finanzas, Auto follow-up (si el hilo es del canal `C0ABKTFKUB1`: recobro, copia de GetResponse, informe del Evergreen o Netelip), «No son casos para ficha» (resultado `sin_borrador`, `sin_ficha` false y `depende_de_joan` false: Joan ya sabe que son suyos) u Otro. Los avisos de ese canal los manda un bot y no tienen respuestas: el «hilo» es el propio aviso, y Joan no ha contestado salvo que haya un mensaje suyo debajo.
 4. **Investiga (solo lectura)** todo lo que el manual pida comprobar:
    - Airtable, base CRM ICO `appDWT2eOjfMbPD2C`. Tabla 👤 Leads `tblAJmjdIyShjOR8A` (busca al alumno por email o nombre; mira las casillas «Es impago manual», «Pausa por impago manual», «Alumno Pausado», «No es Impago», «💼 Estado de cobro», si sale en cuotas atrasadas). Pagos: tabla de contabilidad / registro de pagos de la misma base. Enlaces de pago: tabla 📚 Recursos Comerciales `tblmdWcUIXf0Enyhf` (busca por importe y método antes de decir que un enlace no existe).
    - Slack: puedes buscar mensajes relacionados para tener contexto.
    - Para un aviso de recobro: busca en Slack el email del alumno (`slack_search_public_and_private`) para encontrar el hilo donde se avisó al closer del impago y lee qué dijo. Si el closer no ha contestado, el borrador va en ESE hilo (no en el aviso), mencionando al closer.
-   - Para el informe del Evergreen: los datos del mes anterior en la base CRM ICO. Si no encuentras de dónde sale un KPI, dilo en el informe en vez de inventarlo.
+   - El aviso del informe del Evergreen ya no se hace: resultado `sin_borrador` con la nota «Ya no se hace: pásalo a Hecho».
+   - Señal de 50 € de lista o llamada prioritaria: mira en la tabla ☎️ Llamadas «¿El lead ha asistido a la llamada?».
+   - Cuando la ficha pide programar un follow-up al closer (por ejemplo, «El closer pide más plazo»), NO lo programes: escribe en la nota el texto y el día en que habría que mandarlo, y deja el borrador solo si hay algo que contestar ahora.
    - Si no encuentras al alumno o el dato, dilo en la nota; no te lo inventes.
 5. **Escribe el borrador** en el hilo, como si lo escribiera Joan:
    - Corto, cercano y directo, como un compañero. Nada de «Estimado» ni frases de IA.

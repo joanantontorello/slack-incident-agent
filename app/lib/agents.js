@@ -266,6 +266,22 @@ async function recentTemas() {
 
 // Casos que se repiten y esperan a Joan (sin ficha o que dependen de él),
 // del último mes, ordenados por veces. Un hilo cuenta una vez por tema.
+// Temas que Joan ya explicó el 3-dic-2026 (fichas en /manual o «No son casos para ficha»).
+// Lo registrado antes de esa fecha con estos temas ya no sale en la lista.
+const DOCUMENTADOS_AT = Date.parse('2026-12-03T12:00:00Z');
+const TEMAS_DOCUMENTADOS = new Set([
+  'reembolso de 50 € de llamada prioritaria', 'closer pide más plazo antes de pasar a recobro',
+  'reembolso 50 € lista prioritaria', 'pago no localizado', 'alumno en recobro discute el importe pendiente',
+  'disputas de whop pendientes de resolver', 'revisión de nuevo formulario de alumnos',
+  'cambio de proveedor de correo corporativo', 'pregunta sobre por qué un caso pasó a recobro',
+  'revisión de cargos de herramientas con finanzas', 'encargo de propuesta de upsell a alumnos',
+  'aviso informativo en copia, sin petición', 'desistimiento con curso ya empezado',
+  'reclamación de golden ticket', 'pago duplicado en hotmart con reembolso escalonado',
+  'closer pide pausar y pasar a recobro', 'cuota atrasada de whop, closer pide confirmar reintento',
+  'informe mensual del evergreen', 'cuota atrasada con pago por cambio de método',
+  'cuota de whop sin vincular en crm', 'confirmar cobro de una plataforma', 'reactivar accesos tras pago por recobro',
+]);
+
 export async function sopGroups(days = 30) {
   const log = await readLog(days);
   const groups = new Map();
@@ -273,6 +289,7 @@ export async function sopGroups(days = 30) {
     if (!(e.sinFicha || e.dependeJoan)) continue;
     const tema = String(e.tema || e.caso || 'Sin tema').trim();
     const key = tema.toLowerCase();
+    if (e.at < DOCUMENTADOS_AT && TEMAS_DOCUMENTADOS.has(key)) continue;
     if (!groups.has(key)) groups.set(key, { tema, count: 0, sinFicha: 0, dependeJoan: 0, cases: new Set(), ejemplos: [] });
     const g = groups.get(key);
     if (g.cases.has(e.caseId)) continue;
