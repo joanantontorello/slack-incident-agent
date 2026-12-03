@@ -175,7 +175,8 @@ export async function runSweep(origin, { dry = false } = {}) {
     state = (await getState()) || { cases: {} };
     sc = state.cases || {};
     const toAgents = selectForAgents(cases, sc);
-    if (toAgents.length) {
+    // launchAgents decide: sin hilos solo lanza los lunes (revisión de saldo 0).
+    {
       try {
         const r = await launchAgents(origin, toAgents.map(c => ({
           channelId: c.channelId, ts: c.ts, link: c.link, channelName: names[c.channelId] || c.channelId, title: c.title,

@@ -409,7 +409,7 @@ export default function ManualPage() {
             </li>
             <li><b>Si ya está pausado</b> (iba a pasar a recobro) y el closer dice que lo gestiona él:
               <ul>
-                <li>En Leads, <b>💼 Responsable Recobro = «Closer lo está gestionando»</b>.</li>
+                <li>En Leads, <b>📊 Estado Recobro = «Closer trabajando»</b> (el «💼 Responsable Recobro» sale solo: el closer).</li>
                 <li>Programar un follow-up al closer <b>a los 5 días</b>, mencionándole: «¿Lo pasamos ya a recobro o lo has podido recuperar?».</li>
               </ul>
             </li>
@@ -421,7 +421,7 @@ export default function ManualPage() {
         <div className="step acceso">
           <h4>Acceso · El closer pide pausar y pasar a recobro</h4>
           <ol>
-            <li>Si el closer lo dice claramente, se hace directamente, sin preguntar a Joan: en Leads, <b>💼 Responsable Recobro</b> y estado <b>«Pasado a Recobro»</b> (avisa solo a #división-recobros).</li>
+            <li>Si el closer lo dice claramente, se hace directamente, sin preguntar a Joan: en Leads, <b>📊 Estado Recobro = «Pasado a Recobro»</b> (el responsable pasa a «Equipo Recobro» y se avisa solo a #división-recobros).</li>
           </ol>
         </div>
 
@@ -458,6 +458,22 @@ export default function ManualPage() {
           <ol>
             <li>Pedir a Sílvia que lo busque por <b>fecha</b>, <b>importe</b> y los <b>4 últimos dígitos</b> de la tarjeta (en Redsys pueden ser otros, los del token), no solo por email. Si es de PayPal, por el código de transacción.</li>
             <li>Si no aparece → el alumno sigue debiendo esa cuota: se le pide al closer otro justificante o que lo pague, y si no → recobro.</li>
+          </ol>
+        </div>
+
+        <div className="step acceso">
+          <h4>Acceso · Revisión semanal: saldo 0 y todavía en recobro o pausado</h4>
+          <p><i>La hacen los agentes solos cada lunes, en la revisión de las 16:00.</i></p>
+          <ol>
+            <li>En Leads, buscar a los que tienen <b>💵 Saldo pendiente de cobrar = 0</b> y <b>💼 Estado de cobro = «✅ Pagado»</b>, y además:
+              <ul>
+                <li><b>📊 Estado Recobro</b> en «Closer trabajando», «Pasado a Recobro», «En negociación» o «Pagando», o</li>
+                <li><b>Alumno Pausado</b> marcado.</li>
+              </ul>
+            </li>
+            <li>Los pausados por reembolso no cuentan: ahí la pausa es correcta.</li>
+            <li>Dejar a Joan un borrador en #auto-follow-ups con la lista (nombre, email y estado), para que la revise: si de verdad han pagado, el estado debería pasar a <b>«Recuperado»</b> y, si les quedan días, devolverles accesos.</li>
+            <li>No se cambia nada en Airtable: lo decide Joan.</li>
           </ol>
         </div>
 
@@ -516,7 +532,7 @@ export default function ManualPage() {
               <ul>
                 <li><b>Dice que lo pasemos a recobro</b> → dejar un borrador en el hilo del aviso con lo que ha dicho el closer. Cuando Joan da el OK, en la ficha se pone <b>Estado = Pasado a Recobro</b>.</li>
                 <li><b>No ha contestado</b> → follow-up en ese mismo hilo, mencionándole: que el alumno sigue en impago y si lo pasamos a recobro o lo está gestionando él.</li>
-                <li><b>Dice que lo está gestionando él o pide más plazo</b> → ficha «El closer pide más plazo»: <b>💼 Responsable Recobro = «Closer lo está gestionando»</b> y follow-up al closer a los 5 días.</li>
+                <li><b>Dice que lo está gestionando él o pide más plazo</b> → ficha «El closer pide más plazo»: <b>📊 Estado Recobro = «Closer trabajando»</b> y follow-up al closer a los 5 días.</li>
                 <li><b>Dice que ha acordado otra fecha de pago y que está todo en orden</b> → no pausarlo. Nada más.</li>
               </ul>
             </li>

@@ -189,7 +189,10 @@ export async function launchAgents(requestOrigin, rawCases, { source = 'botón' 
       channelName: String(c.channelName || ''),
       title: String(c.title || '').slice(0, 140),
     }));
-  if (cases.length === 0) return { count: 0 };
+  // Revisión semanal de «saldo 0 en recobro»: solo en la revisión automática del lunes.
+  const madridDay = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Madrid', weekday: 'short' }).format(new Date());
+  const saldoCero = source === 'revisión automática' && madridDay === 'Mon';
+  if (cases.length === 0 && !saldoCero) return { count: 0 };
 
   const state = (await getState()) || { cases: {} };
   const sc = state.cases || {};
@@ -215,8 +218,10 @@ export async function launchAgents(requestOrigin, rawCases, { source = 'botón' 
     `URL_RESULTADOS: ${origin}/api/agents/result`,
     `FECHA: ${new Date().toISOString().slice(0, 10)}`,
     `ORIGEN: ${source}`,
+    `REVISION_SALDO_0: ${saldoCero ? 'sí' : 'no'}`,
     '',
     'HILOS:',
+    ...(cases.length ? [] : ['(ninguno)']),
     ...cases.map((c, i) => `${i + 1}. caseId=${c.caseId} | canal=${c.channelId} (#${c.channelName}) | thread_ts=${c.ts} | enlace=${c.link} | ya_tiene_borrador=${c.hasDraft ? 'sí' : 'no'} | título: ${c.title}`),
     '',
     'TEMAS_YA_USADOS (reutiliza el mismo texto si el caso es igual):',
