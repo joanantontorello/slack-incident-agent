@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { applyPatches } from '../../../lib/kv';
+import { applyPatches, getState } from '../../../lib/kv';
+import { reactDone } from '../../../lib/sweep';
 import { getRun, appendLog } from '../../../lib/agents';
 
 export const runtime = 'nodejs';
@@ -9,7 +10,9 @@ export const dynamic = 'force-dynamic';
 // Sin login del panel: se valida con el PASE de un solo envío (caduca en 6 h)
 // y solo deja tocar los hilos que venían en ese envío.
 // POST { pase, caseId, estado: 'borrador'|'sin_borrador'|'nota'|'error', caso, nota,
-//        ficha, tema, sin_ficha, depende_de_joan, por_que }
+//        ficha, tema, sin_ficha, depende_de_joan, por_que, hecho }
+// hecho=true: no queda nada para Joan ni para nadie → la tarjeta pasa a Hecho
+// (con ✅ en Slack, igual que si la moviera Joan).
 // 'nota' = el hilo ya tenía borrador y solo se actualiza la nota.
 const ESTADOS = { borrador: 'draft', sin_borrador: 'nodraft', nota: 'draft', error: 'error' };
 const yes = (v) => v === true || v === 'true' || v === 'sí' || v === 'si';
@@ -35,7 +38,20 @@ export async function POST(req) {
   // Fecha del borrador (sirve para saber si Joan ya lo ha usado y no crear
   // otro en el mismo hilo). Con 'nota' se conserva la del borrador original.
   if (body.estado === 'borrador') patch.agentDraftAt = now;
+  const hecho = yes(body.hecho) && body.estado !== 'borrador' && body.estado !== 'error';
+  let fromStatus = 'todo';
+  if (hecho) {
+    try { fromStatus = (((await getState()) || {}).cases || {})[caseId]?.status || 'todo'; } catch (e) {}
+    patch.status = 'done';
+    patch.doneAt = now;
+    patch.doneByAgent = true;
+  }
   await applyPatches([{ caseId, patch }]);
+  if (hecho && fromStatus !== 'done') {
+    const i = caseId.lastIndexOf('-');
+    const channelId = caseId.slice(0, i), ts = caseId.slice(i + 1);
+    try { await reactDone({ channelId, ts, lastTs: ts }, fromStatus); } catch (e) {}
+  }
 
   const meta = (Array.isArray(run.cases) ? run.cases : []).find(c => c.caseId === caseId) || {};
   try {

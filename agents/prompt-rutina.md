@@ -47,8 +47,9 @@ Si hay más de 3 hilos, reparte el trabajo en subagentes en paralelo (un subagen
 6. **Devuelve el resultado al panel** con una petición HTTP (Bash + curl), una por hilo, nada más terminarlo:
    ```
    curl -sS -X POST "<URL_RESULTADOS>" -H "Content-Type: application/json" \
-     --data '{"pase":"<PASE>","caseId":"<caseId>","estado":"borrador|nota|sin_borrador|error","caso":"Acceso · caso B","nota":"...","ficha":"Acceso · caso B","tema":"Dice que ya pagó y sigue sin acceso","sin_ficha":false,"depende_de_joan":false,"por_que":""}'
+     --data '{"pase":"<PASE>","caseId":"<caseId>","estado":"borrador|nota|sin_borrador|error","caso":"Acceso · caso B","nota":"...","ficha":"Acceso · caso B","tema":"Dice que ya pagó y sigue sin acceso","sin_ficha":false,"depende_de_joan":false,"por_que":"","hecho":false}'
    ```
+   - `hecho`: `true` si el caso ya está resuelto y no queda NADA por hacer ni para Joan ni para nadie (por ejemplo: ya se pidió, ya está pagado, ya está en «Pasado a Recobro», el aviso ya no se hace). La tarjeta pasa sola a Hecho con ✅. Nunca `true` si dejas borrador, si falta algo de Joan o si esperas la respuesta de alguien. En la nota NO escribas «Falta que tú (Joan): pasar la tarjeta a Hecho»: eso lo haces tú con `hecho`.
    - `estado`: `borrador` si dejaste borrador; `nota` si el hilo ya tenía borrador y solo actualizas la nota; `sin_borrador` si no hacía falta; `error` si no pudiste terminar (di por qué).
    - `nota` (máximo 600 caracteres, en lenguaje sencillo): qué has comprobado y qué has encontrado, y en una línea aparte «Falta que tú (Joan): …» si queda algo que solo él puede hacer. Ejemplo: «Pago de 250 € registrado el 20-nov en Contabilidad. Sigue con "Alumno Pausado" marcado en Leads. Falta que tú (Joan): desmarcar "Alumno Pausado" de `ana@gmail.com` y enviar el borrador.»
    - Cuida el JSON: escapa las comillas dobles de la nota y no metas saltos de línea crudos (usa \n).

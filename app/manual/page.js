@@ -232,6 +232,7 @@ export default function ManualPage() {
         <ul>
           <li>Leen el hilo entero y deciden qué caso de este manual es.</li>
           <li>Comprueban en Airtable lo que pide el protocolo (pagos, cuotas atrasadas, casillas, enlaces de pago). Solo leen, salvo tres cosas que Joan les dejó hacer solos (3-dic): marcar «No es Impago», poner «📊 Estado Recobro» en «Closer trabajando» o «Pasado a Recobro» cuando el closer lo pide claramente, y programar el follow-up al closer en su hilo. Todo lo que cambian sale en la nota de la tarjeta.</li>
+          <li>Si el caso ya está resuelto y no queda nada por hacer (ni para Joan ni para nadie), el agente <b>pasa la tarjeta a Hecho</b> él mismo, con ✅ en Slack, como si la moviera Joan.</li>
           <li>Dejan la respuesta como <b>borrador dentro del hilo de Slack</b>, sin enviarla. La ves en Slack › Borradores o abriendo el hilo.</li>
           <li>En la tarjeta sale una etiqueta corta («Borrador listo», «Revisado, sin borrador»…). Al abrir la tarjeta ves la nota entera: qué han encontrado y «Falta que tú (Joan): …» si hay algo que solo tú puedes hacer.</li>
         </ul>

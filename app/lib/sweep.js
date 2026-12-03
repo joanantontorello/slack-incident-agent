@@ -68,7 +68,7 @@ function buildCase(channelId, ts, msgs, { myId, autoDoneIds, teamUrl, filter, ro
 
 // Pone ✅ (y quita 👀 si estaba en curso) y marca el hilo como leído, igual
 // que cuando el panel mueve una tarjeta a Hecho.
-async function reactDone(c, fromStatus) {
+export async function reactDone(c, fromStatus) {
   const asUser = hasUserToken();
   const opts = { useUserToken: asUser };
   try { await slackFetch('reactions.add', { channel: c.channelId, timestamp: c.ts, name: 'white_check_mark' }, opts); } catch (e) {}
