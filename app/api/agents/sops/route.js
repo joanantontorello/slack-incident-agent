@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { isKvEnabled } from '../../../lib/kv';
-import { sopGroups } from '../../../lib/agents';
+import { sopGroups, hideSopTema } from '../../../lib/agents';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -15,4 +15,14 @@ export async function GET() {
   } catch (e) {
     return NextResponse.json({ groups: [], error: String(e.message || e) }, { status: 500 });
   }
+}
+
+// POST { tema } → lo quita de la lista para siempre (botón «Quitar de la lista»).
+export async function POST(req) {
+  if (!isKvEnabled()) return NextResponse.json({ ok: false }, { status: 400 });
+  let body = {};
+  try { body = await req.json(); } catch (e) {}
+  if (!body.tema) return NextResponse.json({ ok: false, error: 'falta tema' }, { status: 400 });
+  await hideSopTema(body.tema);
+  return NextResponse.json({ ok: true });
 }

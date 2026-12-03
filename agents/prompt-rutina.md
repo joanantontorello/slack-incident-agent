@@ -40,7 +40,7 @@ Si hay más de 3 hilos, reparte el trabajo en subagentes en paralelo (un subagen
    - Si no encuentras al alumno o el dato, dilo en la nota; no te lo inventes.
 5. **Escribe el borrador** en el hilo, como si lo escribiera Joan:
    - Corto, cercano y directo, como un compañero. Nada de «Estimado» ni frases de IA.
-   - Menciona a la persona que tiene que actuar con `<@ID>`. Equipo: Lautaro `U0B102S2N6Q` (técnico), Sílvia `U07D4H2BEH4` (reembolsos y cobros), Alex `U0AM3M7G8DN`, Alba `U0AFN2JPC9Y`, Marco `U09KZ7Q43F1`, Silvestre `U09MTUF0DC4`, Irene `U09MTUC07EY`, Adrià `U06RB6CQP40`.
+   - Menciona a la persona que tiene que actuar con `<@ID>`. Equipo: Lautaro `U0B102S2N6Q` (técnico), Sílvia `U07D4H2BEH4` (reembolsos y cobros), Javier Gómez `U0C3XEA7MDL` (anuncios), Alex `U0AM3M7G8DN`, Alba `U0AFN2JPC9Y`, Marco `U09KZ7Q43F1`, Silvestre `U09MTUF0DC4`, Irene `U09MTUC07EY`, Adrià `U06RB6CQP40`.
    - Cada email entre comillas de código: `correo@gmail.com` (si no, Slack pone «mailto:»). En URLs con varios parámetros escribe `&` tal cual, nunca `&amp;`.
    - Si el caso necesita que Joan haga algo antes (por ejemplo, desmarcar una casilla), escribe el borrador para enviarlo DESPUÉS de hacerlo («Hecho, ya tiene accesos otra vez…») y avisa en la nota.
    - Si no hay nada útil que responder (lo lleva otra persona, falta información que solo Joan sabe), no hagas borrador.
@@ -57,7 +57,7 @@ Si hay más de 3 hilos, reparte el trabajo en subagentes en paralelo (un subagen
 7. **Apunta qué ficha has usado** (en la misma petición del paso 6). Sirve para que Joan sepa qué casos enseñaros primero:
    - `ficha`: el nombre de la ficha del manual que has seguido, tal como sale en el manual (por ejemplo «Acceso · caso B», «Reembolso»). Si no había ninguna, `"ninguna"`.
    - `tema`: el tipo de caso en pocas palabras (máximo 8), sin nombres de alumnos ni importes, para poder agrupar los que se repiten. Ejemplos: «Pide cambiar la fecha de cobro», «Factura con datos de empresa». Si el caso es igual que uno de TEMAS_YA_USADOS, copia ese texto exacto.
-   - `sin_ficha`: `true` si el manual no tenía ficha para este caso.
+   - `sin_ficha`: `true` SOLO si el manual no tiene ninguna ficha que encaje con el caso NI lo nombra en «No son casos para ficha». Si hay ficha (aunque al final decida Joan), `false`. Lo que es una decisión puntual de Joan va con `depende_de_joan: true` y `sin_ficha: false`: no es un SOP por documentar.
    - `depende_de_joan`: `true` si hay una decisión o un paso que solo puede dar Joan (aprobar una excepción, decidir un precio, algo que el manual no deja decidir).
    - `por_que`: si `sin_ficha` o `depende_de_joan` es `true`, en una frase: qué falta saber o decidir para que la próxima vez lo podáis resolver vosotros. Si no, vacío.
 

@@ -385,6 +385,12 @@ export default function Page() {
     }
   }, []);
   const openSops = () => { setSopsOpen(true); loadSops(); };
+  const hideSop = async (tema) => {
+    setSops(p => p ? { ...p, groups: (p.groups || []).filter(g => g.tema !== tema) } : p);
+    try {
+      await fetch('/api/agents/sops', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tema }) });
+    } catch (e) { loadSops(); }
+  };
   const closeSops = () => setSopsOpen(false);
   useEffect(() => {
     fetch('/api/agents').then(r => r.json()).then(d => setLastSweep(d.lastSweep || null)).catch(() => {});
@@ -1300,6 +1306,8 @@ export default function Page() {
         .sops-example { font-size: 12.5px; color: #374151; margin: 4px 0 0 30px; }
         .sops-example a { color: #2563eb; text-decoration: underline; }
         .sops-foot { justify-content: flex-start; font-size: 12.5px; color: #6b7280; }
+        .sops-hide { margin-left: auto; padding: 2px 8px; font-size: 11.5px; border: 1px solid #e5e7eb; border-radius: 6px; background: #fff; color: #6b7280; cursor: pointer; }
+        .sops-hide:hover { background: #f9fafb; color: #111827; }
 
         /* SEARCH */
         .search-box { display: flex; align-items: center; gap: 8px; background: #f1f5f9; border-radius: 10px; padding: 8px 14px; flex: 1; max-width: 460px; transition: background 0.15s, box-shadow 0.15s; }
@@ -1506,7 +1514,7 @@ export default function Page() {
             <div className="modal-header">
               <div>
                 <h2 className="sops-title"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> SOPs por documentar</h2>
-                <div className="meta">Casos del último mes que te esperan a ti: los agentes no tenían ficha en el manual o dependían de ti. Ordenados por las veces que han salido.</div>
+                <div className="meta">Casos del último mes para los que el manual no tiene ficha. Ordenados por las veces que han salido. Si ya está explicado o es algo puntual, pulsa «Quitar de la lista» y no vuelve a salir.</div>
               </div>
               <button className="modal-close" onClick={closeSops} aria-label="Cerrar">×</button>
             </div>
@@ -1526,6 +1534,7 @@ export default function Page() {
                         <span className="sops-times">{g.count} {g.count === 1 ? 'vez' : 'veces'}</span>
                         {g.sinFicha > 0 && <span className="sops-tag">sin ficha</span>}
                         {g.dependeJoan > 0 && <span className="sops-tag joan">depende de ti</span>}
+                        <button className="sops-hide" onClick={() => hideSop(g.tema)} title="Ya está explicado o no es un SOP (es algo puntual): no vuelve a salir">Quitar de la lista</button>
                       </div>
                       {g.ejemplos.map((e, i) => (
                         <div key={i} className="sops-example">

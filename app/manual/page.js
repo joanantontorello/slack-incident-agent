@@ -454,11 +454,18 @@ export default function ManualPage() {
         </div>
 
         <div className="step acceso">
-          <h4>Acceso · Pago no localizado <i>(borrador: falta que Joan lo confirme)</i></h4>
-          <p><i>El alumno manda un justificante, pero el pago no aparece en la pasarela.</i></p>
+          <h4>Acceso · Pago no localizado</h4>
+          <p><i>El alumno manda un justificante, pero el pago no aparece registrado.</i></p>
           <ol>
-            <li>Pedir a Sílvia que lo busque por <b>fecha</b>, <b>importe</b> y los <b>4 últimos dígitos</b> de la tarjeta (en Redsys pueden ser otros, los del token), no solo por email. Si es de PayPal, por el código de transacción.</li>
-            <li>Si no aparece → el alumno sigue debiendo esa cuota: se le pide al closer otro justificante o que lo pague, y si no → recobro.</li>
+            <li>Mirar en Airtable con qué método pagó y buscarlo según el método:
+              <ul>
+                <li><b>TPV</b> → pedir a Sílvia que lo busque por los <b>4 últimos dígitos</b> de la tarjeta (y la fecha del justificante).</li>
+                <li><b>Transferencia</b> → lo busca Sílvia.</li>
+                <li><b>Whop</b> → lo busca Claude en Whop (por email, nombre o importe).</li>
+                <li><b>Hotmart</b>, <b>Sequra</b> u otra pasarela → lo busca Joan.</li>
+              </ul>
+            </li>
+            <li>Si aparece → se registra el pago. Si no aparece → el alumno sigue debiendo esa cuota: lo decide Joan.</li>
           </ol>
         </div>
 
@@ -492,7 +499,7 @@ export default function ManualPage() {
         <div className="step otro">
           <h4>Finanzas · Sílvia pregunta por un cargo de una herramienta</h4>
           <ol>
-            <li>Herramientas de anuncios → se le pregunta a <b>Javier</b>.</li>
+            <li>Herramientas de anuncios → se le pregunta a <b>Javier Gómez</b>.</li>
             <li>Cualquier otra → en el documento de control de plataformas está con qué usuario se da de alta cada una. Con eso se sabe a qué buzón llegan sus facturas (ahora, el correo de hola@ en Hostinger).</li>
             <li>Revisar la factura: que sea una herramienta que usamos y que el importe sea normal para el momento en que estamos.</li>
             <li>Solo es incidencia si hay un cargo muy disparado o una plataforma que no tenemos contratada.</li>

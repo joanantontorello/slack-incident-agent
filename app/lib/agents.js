@@ -273,8 +273,6 @@ async function recentTemas() {
 // Casos que se repiten y esperan a Joan (sin ficha o que dependen de él),
 // del último mes, ordenados por veces. Un hilo cuenta una vez por tema.
 // Temas que Joan ya explicó el 3-dic-2026 (fichas en /manual o «No son casos para ficha»).
-// Lo registrado antes de esa fecha con estos temas ya no sale en la lista.
-const DOCUMENTADOS_AT = Date.parse('2026-12-03T17:30:00Z');
 const TEMAS_DOCUMENTADOS = new Set([
   'reembolso de 50 € de llamada prioritaria', 'closer pide más plazo antes de pasar a recobro',
   'reembolso 50 € lista prioritaria', 'pago no localizado', 'alumno en recobro discute el importe pendiente',
@@ -286,16 +284,33 @@ const TEMAS_DOCUMENTADOS = new Set([
   'closer pide pausar y pasar a recobro', 'cuota atrasada de whop, closer pide confirmar reintento',
   'informe mensual del evergreen', 'cuota atrasada con pago por cambio de método',
   'cuota de whop sin vincular en crm', 'confirmar cobro de una plataforma', 'reactivar accesos tras pago por recobro',
+  'reembolso 50 € lista prioritaria', 'reembolso de 50 € lista prioritaria', 'reclamación de golden ticket fuera de plazo',
 ]);
 
+// Temas que Joan ha quitado de la lista con el botón «Quitar de la lista»
+// (ya explicados o cosas puntuales que no son SOP).
+const SOP_HIDDEN_KEY = 'pipeline-sops-ocultos';
+export async function hiddenSopTemas() {
+  const r = await kv(['smembers', SOP_HIDDEN_KEY]);
+  return new Set((Array.isArray(r.result) ? r.result : []).map(t => String(t).toLowerCase()));
+}
+export async function hideSopTema(tema) {
+  const t = String(tema || '').trim().toLowerCase().slice(0, 120);
+  if (t) await kv(['sadd', SOP_HIDDEN_KEY, t]);
+}
+
+// Solo cuentan los casos SIN ficha en el manual. Lo que depende de Joan pero
+// ya tiene ficha (o es una decisión puntual suya) no es un SOP por documentar.
 export async function sopGroups(days = 30) {
   const log = await readLog(days);
+  let hidden = new Set();
+  try { hidden = await hiddenSopTemas(); } catch (e) {}
   const groups = new Map();
   for (const e of log) { // el registro va del más nuevo al más viejo
-    if (!(e.sinFicha || e.dependeJoan)) continue;
+    if (!e.sinFicha) continue;
     const tema = String(e.tema || e.caso || 'Sin tema').trim();
     const key = tema.toLowerCase();
-    if (e.at < DOCUMENTADOS_AT && TEMAS_DOCUMENTADOS.has(key)) continue;
+    if (TEMAS_DOCUMENTADOS.has(key) || hidden.has(key)) continue;
     if (!groups.has(key)) groups.set(key, { tema, count: 0, sinFicha: 0, dependeJoan: 0, cases: new Set(), ejemplos: [] });
     const g = groups.get(key);
     if (g.cases.has(e.caseId)) continue;
