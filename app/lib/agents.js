@@ -273,7 +273,7 @@ async function recentTemas() {
 // del último mes, ordenados por veces. Un hilo cuenta una vez por tema.
 // Temas que Joan ya explicó el 3-dic-2026 (fichas en /manual o «No son casos para ficha»).
 // Lo registrado antes de esa fecha con estos temas ya no sale en la lista.
-const DOCUMENTADOS_AT = Date.parse('2026-12-03T12:00:00Z');
+const DOCUMENTADOS_AT = Date.parse('2026-12-03T17:30:00Z');
 const TEMAS_DOCUMENTADOS = new Set([
   'reembolso de 50 € de llamada prioritaria', 'closer pide más plazo antes de pasar a recobro',
   'reembolso 50 € lista prioritaria', 'pago no localizado', 'alumno en recobro discute el importe pendiente',
