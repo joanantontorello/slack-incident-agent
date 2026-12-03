@@ -231,7 +231,7 @@ export default function ManualPage() {
         </p>
         <ul>
           <li>Leen el hilo entero y deciden qué caso de este manual es.</li>
-          <li>Comprueban en Airtable lo que pide el protocolo (pagos, cuotas atrasadas, casillas, enlaces de pago). Solo leen: no cambian nada.</li>
+          <li>Comprueban en Airtable lo que pide el protocolo (pagos, cuotas atrasadas, casillas, enlaces de pago). Solo leen, salvo tres cosas que Joan les dejó hacer solos (3-dic): marcar «No es Impago», poner «📊 Estado Recobro» en «Closer trabajando» o «Pasado a Recobro» cuando el closer lo pide claramente, y programar el follow-up al closer en su hilo. Todo lo que cambian sale en la nota de la tarjeta.</li>
           <li>Dejan la respuesta como <b>borrador dentro del hilo de Slack</b>, sin enviarla. La ves en Slack › Borradores o abriendo el hilo.</li>
           <li>En la tarjeta sale una etiqueta corta («Borrador listo», «Revisado, sin borrador»…). Al abrir la tarjeta ves la nota entera: qué han encontrado y «Falta que tú (Joan): …» si hay algo que solo tú puedes hacer.</li>
         </ul>
@@ -530,7 +530,7 @@ export default function ManualPage() {
             <li>Copiar el email del aviso y buscarlo en Slack para encontrar el hilo donde se avisó al closer del impago (normalmente en las divisiones de ventas o de recobros). Mirar también la ficha del alumno en Airtable (👤 Leads, enlace del aviso).</li>
             <li>Leer qué ha contestado el closer en ese hilo:
               <ul>
-                <li><b>Dice que lo pasemos a recobro</b> → dejar un borrador en el hilo del aviso con lo que ha dicho el closer. Cuando Joan da el OK, en la ficha se pone <b>Estado = Pasado a Recobro</b>.</li>
+                <li><b>Dice que lo pasemos a recobro</b> → si lo dice claramente, se pone <b>📊 Estado Recobro = «Pasado a Recobro»</b> directamente (ficha «El closer pide pausar y pasar a recobro»). Si no está claro, borrador en el hilo del aviso con lo que ha dicho y lo decide Joan.</li>
                 <li><b>No ha contestado</b> → follow-up en ese mismo hilo, mencionándole: que el alumno sigue en impago y si lo pasamos a recobro o lo está gestionando él.</li>
                 <li><b>Dice que lo está gestionando él o pide más plazo</b> → ficha «El closer pide más plazo»: <b>📊 Estado Recobro = «Closer trabajando»</b> y follow-up al closer a los 5 días.</li>
                 <li><b>Dice que ha acordado otra fecha de pago y que está todo en orden</b> → no pausarlo. Nada más.</li>

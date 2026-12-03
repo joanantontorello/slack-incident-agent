@@ -197,6 +197,7 @@ export async function launchAgents(requestOrigin, rawCases, { source = 'botón' 
   const state = (await getState()) || { cases: {} };
   const sc = state.cases || {};
   for (const c of cases) c.hasDraft = await hasPendingDraft(c, sc[c.caseId] || {});
+  for (const c of cases) c.prevNote = String((sc[c.caseId] || {}).agentNote || '').replace(/[\r\n|]+/g, ' ').slice(0, 300);
 
   // Sin manual no se lanza: los agentes no tendrían protocolos y los
   // borradores de Slack no se pueden borrar. El error queda en lastSweep.
@@ -222,7 +223,7 @@ export async function launchAgents(requestOrigin, rawCases, { source = 'botón' 
     '',
     'HILOS:',
     ...(cases.length ? [] : ['(ninguno)']),
-    ...cases.map((c, i) => `${i + 1}. caseId=${c.caseId} | canal=${c.channelId} (#${c.channelName}) | thread_ts=${c.ts} | enlace=${c.link} | ya_tiene_borrador=${c.hasDraft ? 'sí' : 'no'} | título: ${c.title}`),
+    ...cases.map((c, i) => `${i + 1}. caseId=${c.caseId} | canal=${c.channelId} (#${c.channelName}) | thread_ts=${c.ts} | enlace=${c.link} | ya_tiene_borrador=${c.hasDraft ? 'sí' : 'no'} | nota_anterior=${c.prevNote || '(ninguna)'} | título: ${c.title}`),
     '',
     'TEMAS_YA_USADOS (reutiliza el mismo texto si el caso es igual):',
     ...(temas.length ? temas.map(t => `- ${t}`) : ['- (ninguno todavía)']),
