@@ -65,8 +65,9 @@ Si hay más de 3 hilos, reparte el trabajo en subagentes en paralelo (un subagen
 Además de los hilos, cuando el bloque traiga `REVISION_SALDO_0: sí` (la revisión automática de los lunes; puede venir sin hilos):
 1. En 👤 Leads (`tblAJmjdIyShjOR8A`) busca los registros con «💵 Saldo pendiente de cobrar» (`fldp4D2E9BMZZ6seZ`) = 0 y «💼 Estado de cobro» (`fldBV2ai59M67D6NW`) = «✅ Pagado» que además tengan «📊 Estado Recobro» (`fldPWEjQRzQgzRbEa`) en Closer trabajando / Pasado a Recobro / En negociación / Pagando, o «Alumno Pausado» (`fldb70Kwe34ZQYchV`) marcado. Los de reembolso no cuentan.
 2. Si hay alguno, deja UN borrador en el canal #auto-follow-ups (`C0ABKTFKUB1`, sin thread_ts) para Joan, sin mencionar a nadie: «Saldo 0 pero siguen en recobro o pausados — revisa si ya están recuperados:» y una línea por persona: nombre, `email` entre comillas de código y su estado (y «pausado» si lo está). Si son muchos, agrupa por estado.
-3. No cambies nada en Airtable. Si no hay ninguno, no dejes borrador.
-4. Pon el número de personas en tu resumen final.
+3. Si Slack no deja crear ese borrador (por ejemplo `attached_draft_exists`, porque el de la semana anterior sigue sin enviar), no lo intentes en otro canal ni en un hilo: pon la lista completa al final de tu resumen y avisa en una línea de que Joan tiene que enviar o borrar el borrador viejo de #auto-follow-ups.
+4. No cambies nada en Airtable. Si no hay ninguno, no dejes borrador.
+5. Pon el número de personas en tu resumen final.
 
 ## Al terminar
 Escribe un resumen corto: cuántos hilos, cuántos borradores, y lo que falta que haga Joan en cada uno, con el enlace al hilo.
