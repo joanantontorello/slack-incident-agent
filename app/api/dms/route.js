@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { hasUserToken } from '../../lib/slack';
+import { hasUserToken, slackFetch } from '../../lib/slack';
 import { isKvEnabled, getDmSince, initDmSince } from '../../lib/kv';
 import {
   NEEDED_SCOPES, SCOPE_ERRORS, CONCURRENCY, slackErrorCode, errorDetail, mapLimit, withRetry,
@@ -209,6 +209,26 @@ export async function GET(request) {
         headers: { 'Cache-Control': 'no-store' },
       });
     }
+  }
+  // TEMPORAL (7-dic-2026): diagnóstico de un privado concreto. Se quita al acabar.
+  const debugChannel = new URL(request.url).searchParams.get('debugChannel');
+  if (debugChannel) {
+    const out = { debugChannel };
+    try {
+      const myId = await getMyId();
+      const convs = await listConversations();
+      const conv = convs.find(c => c.id === debugChannel);
+      out.total = convs.length;
+      out.inList = Boolean(conv);
+      out.conv = conv ? { is_im: conv.is_im, is_mpim: conv.is_mpim, user: conv.user, is_user_deleted: conv.is_user_deleted, is_archived: conv.is_archived } : null;
+      out.candidate = Boolean(conv && dmCandidates([conv], myId).length);
+      const h = await slackFetch('conversations.history', { channel: debugChannel, limit: 6 }, { useUserToken: true });
+      out.msgs = (h.messages || []).map(m => ({ ts: m.ts, user: m.user, subtype: m.subtype, bot_id: m.bot_id, reply_count: m.reply_count, latest_reply: m.latest_reply, reactions: (m.reactions || []).map(r => r.name), text: String(m.text || '').slice(0, 30) }));
+      const since = (await getDmSince().catch(() => 0)) || Math.floor(Date.now() / 1000 - FALLBACK_DAYS * 86400);
+      out.since = since;
+      out.result = conv ? await checkConversation(conv, since, myId) : null;
+    } catch (e) { out.error = errorDetail(e); }
+    return NextResponse.json(out, { headers: { 'Cache-Control': 'no-store' } });
   }
   if (!inflight) {
     inflight = scan()
