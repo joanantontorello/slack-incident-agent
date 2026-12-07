@@ -128,6 +128,11 @@ export async function fireRoutine(text) {
 const LOG_KEY = 'pipeline-agent-log';
 const LOG_MAX = 3000;
 const MAX_AGENT_CASES = 15;
+// Privados de Joan: aparte de los hilos, como mucho 8 por envío, solo los que
+// tienen un mensaje sin contestar de los últimos 4 días (el lunes cubre el
+// fin de semana) y que los agentes no han visto todavía.
+export const MAX_AGENT_DMS = 8;
+export const DM_AGENT_DAYS = 4;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Qué hilos se mandan a los agentes: los que la IA marca como «te espera a
@@ -157,6 +162,43 @@ export function selectForAgents(cases, stateCases) {
   }).slice(0, MAX_AGENT_CASES);
 }
 
+// Privados que van a los agentes (Joan lo pidió el 7-dic-2026: «revisa mis
+// DMs siempre»). La tarjeta del panel es «dm:<canal>». Un privado vuelve a
+// los agentes solo si llega un mensaje nuevo después de su última revisión,
+// y no si Joan lo pasó a Hecho (o lo archivó) después de ese mensaje.
+// dms: [{ channel, waiting, lastIncomingTs, lastIncomingThreadTs, lastIncomingText, name }]
+// Devuelve casos listos para launchAgents.
+export function selectDmsForAgents(dms, stateCases, teamUrl = '') {
+  const minTs = Date.now() / 1000 - DM_AGENT_DAYS * 86400;
+  const base = String(teamUrl || 'https://adrisolpastor.slack.com/').replace(/\/?$/, '/');
+  return (Array.isArray(dms) ? dms : []).filter(d => {
+    if (!d || !d.waiting || !d.channel) return false;
+    const lastIn = parseFloat(d.lastIncomingTs || 0);
+    if (!(lastIn >= minTs)) return false;
+    const s = stateCases[`dm:${d.channel}`] || {};
+    const closedAt = s.doneAt ? s.doneAt / 1000 : (s.lastViewedTs || 0);
+    if ((s.status === 'done' || s.archived) && lastIn <= closedAt) return false;
+    if (s.agentAt && s.agentAt >= lastIn * 1000) return false;
+    return true;
+  }).sort((a, b) => parseFloat(b.lastIncomingTs) - parseFloat(a.lastIncomingTs))
+    .slice(0, MAX_AGENT_DMS)
+    .map(d => {
+      const thread = d.lastIncomingThreadTs || '';
+      const p = `p${String(d.lastIncomingTs).replace('.', '')}`;
+      const text = String(d.lastIncomingText || '').replace(/\s+/g, ' ').trim();
+      return {
+        isDm: true,
+        caseId: `dm:${d.channel}`,
+        channelId: d.channel,
+        ts: thread || d.lastIncomingTs,
+        enHilo: Boolean(thread),
+        link: `${base}archives/${d.channel}/${p}${thread ? `?thread_ts=${thread}&cid=${d.channel}` : ''}`,
+        channelName: `DM con ${d.name || d.channel}`,
+        title: `${d.name || 'Privado'}: ${text}`.slice(0, 140),
+      };
+    });
+}
+
 // ¿El hilo ya tiene un borrador del agente que Joan no ha usado?
 // Slack no deja cambiar un borrador ya creado (si se crea otro, se queda el
 // viejo), así que en ese caso el agente solo actualiza la nota.
@@ -175,19 +217,25 @@ async function hasPendingDraft(c, s) {
   }
 }
 
-// cases: [{ channelId, ts, link, channelName, title }]. Devuelve { count, sessionUrl }.
+// cases: [{ channelId, ts, link, channelName, title }] y, para los privados,
+// además { isDm: true, caseId: 'dm:<canal>', enHilo }. Devuelve { count, sessionUrl }.
 export async function launchAgents(requestOrigin, rawCases, { source = 'botón' } = {}) {
   const origin = publicOrigin(requestOrigin);
-  const cases = (Array.isArray(rawCases) ? rawCases : [])
+  const valid = (Array.isArray(rawCases) ? rawCases : [])
     .filter(c => c && /^[CDG][A-Z0-9]+$/.test(c.channelId || '') && /^\d+\.\d+$/.test(c.ts || ''))
-    .slice(0, MAX_AGENT_CASES)
-    .map(c => ({
-      caseId: `${c.channelId}-${c.ts}`,
+    .filter(c => !c.isDm || c.caseId === `dm:${c.channelId}`);
+  const cases = [
+    ...valid.filter(c => !c.isDm).slice(0, MAX_AGENT_CASES),
+    ...valid.filter(c => c.isDm).slice(0, MAX_AGENT_DMS),
+  ].map(c => ({
+      caseId: c.isDm ? c.caseId : `${c.channelId}-${c.ts}`,
+      isDm: Boolean(c.isDm),
+      enHilo: Boolean(c.enHilo),
       channelId: c.channelId,
       ts: c.ts,
       link: String(c.link || ''),
       channelName: String(c.channelName || ''),
-      title: String(c.title || '').slice(0, 140),
+      title: String(c.title || '').replace(/[\r\n|]+/g, ' ').slice(0, 140),
     }));
   // Revisión semanal de «saldo 0 en recobro»: solo en la revisión automática del lunes.
   const madridDay = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Madrid', weekday: 'short' }).format(new Date());
@@ -196,8 +244,12 @@ export async function launchAgents(requestOrigin, rawCases, { source = 'botón' 
 
   const state = (await getState()) || { cases: {} };
   const sc = state.cases || {};
-  for (const c of cases) c.hasDraft = await hasPendingDraft(c, sc[c.caseId] || {});
+  // En los privados no se comprueba (el bot no los lee): si ya hay un
+  // borrador, Slack no deja crear otro y el agente pone el texto en la nota.
+  for (const c of cases) c.hasDraft = c.isDm ? false : await hasPendingDraft(c, sc[c.caseId] || {});
   for (const c of cases) c.prevNote = String((sc[c.caseId] || {}).agentNote || '').replace(/[\r\n|]+/g, ' ').slice(0, 300);
+  const threadCases = cases.filter(c => !c.isDm);
+  const dmCases = cases.filter(c => c.isDm);
 
   // Sin manual no se lanza: los agentes no tendrían protocolos y los
   // borradores de Slack no se pueden borrar. El error queda en lastSweep.
@@ -222,8 +274,12 @@ export async function launchAgents(requestOrigin, rawCases, { source = 'botón' 
     `REVISION_SALDO_0: ${saldoCero ? 'sí' : 'no'}`,
     '',
     'HILOS:',
-    ...(cases.length ? [] : ['(ninguno)']),
-    ...cases.map((c, i) => `${i + 1}. caseId=${c.caseId} | canal=${c.channelId} (#${c.channelName}) | thread_ts=${c.ts} | enlace=${c.link} | ya_tiene_borrador=${c.hasDraft ? 'sí' : 'no'} | nota_anterior=${c.prevNote || '(ninguna)'} | título: ${c.title}`),
+    ...(threadCases.length ? [] : ['(ninguno)']),
+    ...threadCases.map((c, i) => `${i + 1}. caseId=${c.caseId} | canal=${c.channelId} (#${c.channelName}) | thread_ts=${c.ts} | enlace=${c.link} | ya_tiene_borrador=${c.hasDraft ? 'sí' : 'no'} | nota_anterior=${c.prevNote || '(ninguna)'} | título: ${c.title}`),
+    '',
+    'PRIVADOS (DMs de Joan con un mensaje sin contestar):',
+    ...(dmCases.length ? [] : ['(ninguno)']),
+    ...dmCases.map((c, i) => `${i + 1}. caseId=${c.caseId} | canal=${c.channelId} (${c.channelName}) | en_hilo=${c.enHilo ? `sí | thread_ts=${c.ts}` : `no | ts_ultimo_mensaje=${c.ts}`} | enlace=${c.link} | nota_anterior=${c.prevNote || '(ninguna)'} | último mensaje: ${c.title}`),
     '',
     'TEMAS_YA_USADOS (reutiliza el mismo texto si el caso es igual):',
     ...(temas.length ? temas.map(t => `- ${t}`) : ['- (ninguno todavía)']),

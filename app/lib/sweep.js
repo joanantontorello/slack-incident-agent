@@ -1,11 +1,13 @@
 // Revisión automática: hace en el servidor lo mismo que el botón
 // «✨ Revisar con IA» del panel (lee los hilos, los clasifica, mueve a Hecho
-// los resueltos y manda a los agentes los que esperan a Joan).
+// los resueltos y manda a los agentes los que esperan a Joan, también sus
+// mensajes privados sin contestar).
 // La llama Vercel Cron de lunes a viernes a las 16:00 (hora de Madrid).
 import { slackFetch, getActiveChannels, getMyUserId, getAutoDoneUserIds, hasUserToken } from './slack';
 import { getState, applyPatches } from './kv';
 import { analyzeMany } from './classify';
-import { isAgentsConfigured, selectForAgents, launchAgents } from './agents';
+import { isAgentsConfigured, selectForAgents, selectDmsForAgents, launchAgents, DM_AGENT_DAYS } from './agents';
+import { scanWaitingDms } from './dms';
 
 const DAYS = 14;
 const DONE_EMOJIS = ['white_check_mark', 'white_tick', 'ballot_box_with_check', 'heavy_check_mark', 'check', 'check_mark', 'green_check_mark', 'greentick', 'green_tick', 'tick'];
@@ -133,8 +135,20 @@ export async function runSweep(origin, { dry = false } = {}) {
     const s = sc[c.id] || {};
     return !c.checkedByMe && !s.archived && ['todo', 'doing'].includes(s.status || 'todo');
   });
+
+  // 2b. Privados de Joan con un mensaje sin contestar de los últimos días
+  let waitingDms = [];
+  let dmError = '';
+  if (hasUserToken()) {
+    try {
+      const since = Math.floor(Date.now() / 1000 - DM_AGENT_DAYS * 86400);
+      waitingDms = (await scanWaitingDms(since, { budgetMs: 60000 })).dms;
+    } catch (e) { dmError = String(e.message || e).slice(0, 200); }
+  } else {
+    dmError = 'sin token de usuario';
+  }
   if (dry) {
-    return { dry: true, threads: cases.length, pending: pending.length, agentsConfigured: isAgentsConfigured(), ms: Date.now() - started };
+    return { dry: true, threads: cases.length, pending: pending.length, dmsWaiting: waitingDms.length, dmError, agentsConfigured: isAgentsConfigured(), ms: Date.now() - started };
   }
 
   // 3. Los que Joan ya marcó con ✅ en Slack → Hecho
@@ -170,18 +184,23 @@ export async function runSweep(origin, { dry = false } = {}) {
   }
 
   // 5. Agentes para los que esperan a Joan
-  let agents = 0, agentError = '';
+  let agents = 0, agentDms = 0, agentError = '';
   if (isAgentsConfigured()) {
     state = (await getState()) || { cases: {} };
     sc = state.cases || {};
     const toAgents = selectForAgents(cases, sc);
+    const dmsToAgents = selectDmsForAgents(waitingDms, sc, teamUrl);
     // launchAgents decide: sin hilos solo lanza los lunes (revisión de saldo 0).
     {
       try {
-        const r = await launchAgents(origin, toAgents.map(c => ({
-          channelId: c.channelId, ts: c.ts, link: c.link, channelName: names[c.channelId] || c.channelId, title: c.title,
-        })), { source: 'revisión automática' });
+        const r = await launchAgents(origin, [
+          ...toAgents.map(c => ({
+            channelId: c.channelId, ts: c.ts, link: c.link, channelName: names[c.channelId] || c.channelId, title: c.title,
+          })),
+          ...dmsToAgents,
+        ], { source: 'revisión automática' });
         agents = r.count || 0;
+        agentDms = r.count ? dmsToAgents.length : 0;
       } catch (e) { agentError = String(e.message || e).slice(0, 200); }
     }
   } else {
@@ -190,6 +209,6 @@ export async function runSweep(origin, { dry = false } = {}) {
 
   return {
     at: Date.now(), threads: cases.length, pending: pending.length, classified, autoMoved,
-    slackDone: donePatches.length, errors, agents, agentError, ms: Date.now() - started,
+    slackDone: donePatches.length, errors, agents, agentDms, dmsWaiting: waitingDms.length, dmError, agentError, ms: Date.now() - started,
   };
 }

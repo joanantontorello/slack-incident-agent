@@ -343,6 +343,9 @@ function buildDmCase(d, users) {
     checkedByMe: false,
     link: d.link,
     deepLink: null,
+    // Para los agentes: último mensaje que te llegó y, si fue en un hilo, su raíz.
+    dmLastIncomingTs: String(d.lastIncomingTs || ''),
+    dmThreadTs: d.lastIncomingThreadTs || null,
     replyCount: dmMessages.length - 1,
     dmMessages,
     dmUsers: users,
@@ -1159,15 +1162,36 @@ export default function Page() {
         return true;
       }).sort((a, b) => (isEJ(b) - isEJ(a)) || ((b.lastMessageTs || 0) - (a.lastMessageTs || 0)))
         .slice(0, 15);
-      if (toAgents.length > 0) {
+      // Privados con un mensaje sin contestar de los últimos 4 días que los
+      // agentes aún no han visto (mismo criterio que selectDmsForAgents).
+      const minDmTs = Date.now() / 1000 - 4 * 86400;
+      const dmsToAgents = cases.filter(c => {
+        if (!c.isDm || !c.waitingForMe || !c.dmLastIncomingTs) return false;
+        const lastIn = parseFloat(c.dmLastIncomingTs);
+        if (!(lastIn >= minDmTs)) return false;
+        const s = sc[c.id] || {};
+        const closedAt = s.doneAt ? s.doneAt / 1000 : (s.lastViewedTs || 0);
+        if ((s.status === 'done' || s.archived) && lastIn <= closedAt) return false;
+        if (s.agentAt && s.agentAt >= lastIn * 1000) return false;
+        return true;
+      }).sort((a, b) => parseFloat(b.dmLastIncomingTs) - parseFloat(a.dmLastIncomingTs))
+        .slice(0, 8);
+      if (toAgents.length > 0 || dmsToAgents.length > 0) {
         const res = await fetch('/api/agents', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            cases: toAgents.map(c => ({
-              channelId: c.channelId, ts: c.ts, link: c.link,
-              channelName: channelLabel(c.channelId), title: c.title,
-            })),
+            cases: [
+              ...toAgents.map(c => ({
+                channelId: c.channelId, ts: c.ts, link: c.link,
+                channelName: channelLabel(c.channelId), title: c.title,
+              })),
+              ...dmsToAgents.map(c => ({
+                isDm: true, caseId: c.id, channelId: c.channelId,
+                ts: c.dmThreadTs || c.dmLastIncomingTs, enHilo: Boolean(c.dmThreadTs),
+                link: c.link, channelName: `DM con ${c.title}`, title: `${c.title}: ${c.summary || ''}`,
+              })),
+            ],
           }),
         });
         const data = await res.json().catch(() => ({}));

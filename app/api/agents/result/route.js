@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 // POST { pase, caseId, estado: 'borrador'|'sin_borrador'|'nota'|'error', caso, nota,
 //        ficha, tema, sin_ficha, depende_de_joan, por_que, hecho }
 // hecho=true: no queda nada para Joan ni para nadie → la tarjeta pasa a Hecho
-// (con ✅ en Slack, igual que si la moviera Joan).
+// (con ✅ en Slack, igual que si la moviera Joan; en los privados, sin ✅).
 // 'nota' = el hilo ya tenía borrador y solo se actualiza la nota.
 const ESTADOS = { borrador: 'draft', sin_borrador: 'nodraft', nota: 'draft', error: 'error' };
 const yes = (v) => v === true || v === 'true' || v === 'sí' || v === 'si';
@@ -47,7 +47,8 @@ export async function POST(req) {
     patch.doneByAgent = true;
   }
   await applyPatches([{ caseId, patch }]);
-  if (hecho && fromStatus !== 'done') {
+  // En los privados no se pone ✅: la otra persona lo vería.
+  if (hecho && fromStatus !== 'done' && !caseId.startsWith('dm:')) {
     const i = caseId.lastIndexOf('-');
     const channelId = caseId.slice(0, i), ts = caseId.slice(i + 1);
     try { await reactDone({ channelId, ts, lastTs: ts }, fromStatus); } catch (e) {}
