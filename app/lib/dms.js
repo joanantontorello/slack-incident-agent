@@ -211,7 +211,12 @@ export async function checkConversation(conv, since, myId) {
     .slice(0, THREADS_MAX);
   for (const t of threads) {
     try {
-      const r = await slackFetch('conversations.replies', { channel: conv.id, ts: t.ts, limit: 100 }, { useUserToken: true });
+      // Si Slack pide frenar, se espera y se reintenta una vez: si no, una
+      // respuesta en hilo se perdería sin avisar.
+      const r = await withRetry(
+        () => slackFetch('conversations.replies', { channel: conv.id, ts: t.ts, limit: 100 }, { useUserToken: true }),
+        Date.now() + 10000,
+      );
       for (const m of (Array.isArray(r.messages) ? r.messages : [])) {
         if (m.ts === t.ts || m.subtype === 'thread_broadcast') continue; // la raíz y lo enviado también al chat ya están
         if (parseFloat(m.ts) >= since && isHumanMessage(m, myId)) humans.push({ ...m, inThread: t.ts });
