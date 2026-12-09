@@ -338,24 +338,26 @@ export default function ManualPage() {
         </div>
 
         <div className="step acceso">
-          <h4>Caso B — Cliente dice que ya ha pagado</h4>
+          <h4>Caso B — El cliente o el closer dice que ya ha pagado</h4>
+          <p><i>Ej.: aviso «⚠️ Cuota atrasada» del Asistente de ICO y el closer contesta «ya pagó». Caso real: Jorge (<code>jorjilio@hotmail.com</code>), 7-dic.</i></p>
           <ol>
-            <li>Revisar en <b>Airtable</b> que el pago esté registrado.</li>
+            <li>Copiar el email del aviso y buscar a la persona en <b>Airtable</b> (👤 Leads).</li>
+            <li>Mirar si hay un <b>pago registrado en los últimos días</b> a su nombre: sus <b>💵 Pagos</b>, con la fecha y el closer que lo registró.</li>
+            <li>Mirar si ya se ha quitado la alerta: <b>«⚠️ Cuota atrasada»</b> vacía y <b>«💼 Estado de cobro»</b> sin atraso (por ejemplo, «✅ Pagado»). Es lo mismo que no salir en la vista «Cuotas atrasadas».</li>
             <li><b>Si el pago está registrado:</b>
               <ul>
-                <li>Verificar que el cliente ya NO aparece en la lista de cuotas atrasadas.</li>
-                <li><b>Si sigue apareciendo</b> → marcar <b>"No es impago"</b> + tarjeta a <b>Hecho</b>.</li>
-                <li><b>Si ya no aparece</b> → tarjeta directamente a <b>Hecho</b>.</li>
+                <li><b>Si ya no hay alerta</b> → se da por bueno: tarjeta a <b>Hecho</b>, sin contestar nada. (Jorge: jean carlos registró el pago el 7-dic y la alerta ya no estaba.)</li>
+                <li><b>Si sigue la alerta</b> → marcar <b>"No es impago"</b> + tarjeta a <b>Hecho</b>.</li>
               </ul>
             </li>
-            <li><b>Si el pago NO está registrado:</b>
+            <li><b>Si el pago NO está registrado</b> (caso típico: el closer dice que ya pagó, pero no hay ningún pago a su nombre):
               <ul>
-                <li>Mensajear al closer en el hilo:
+                <li>Escribir al closer en el hilo:
                   <blockquote>
-                    <code>@closer no veo el pago registrado en airtable, ¿puedes registrarlo por favor?</code>
+                    <code>@closer Vale, pero no veo ningún pago registrado a nombre de este email. ¿A qué nombre lo has registrado? Si todavía no lo has registrado, regístralo, porfa.</code>
                   </blockquote>
                 </li>
-                <li>Mover tarjeta a <b>En progreso</b>.</li>
+                <li>Mover tarjeta a <b>En progreso</b> hasta que aparezca el pago.</li>
               </ul>
             </li>
           </ol>
@@ -401,17 +403,19 @@ export default function ManualPage() {
 
         <div className="step acceso">
           <h4>Acceso · El closer pide más plazo antes de pasar a recobro</h4>
+          <p><i>También cuando el closer contesta al aviso de cuota atrasada «En proceso, no pausar accesos». Caso real: Rosana Elisabet (<code>rflores7150@gmail.com</code>), 9-dic.</i></p>
           <ol>
             <li><b>Si el alumno aún no está pausado</b> (no es impago):
               <ul>
-                <li>Marcar <b>«No es Impago»</b> en Leads. Así mantiene los accesos en todas partes.</li>
-                <li>Programar un follow-up al closer en el hilo <b>a los 2 días</b>, mencionándole: «¿Ya está listo el pago? ¿Cómo va?».</li>
+                <li>Buscarle por el email en el panel de gestión de alumnos y accesos (👤 Leads) y marcar <b>«No es Impago»</b>. Hace de override: no se le pausan los accesos mientras el closer lo gestiona.</li>
+                <li>Programar en el hilo un follow-up al closer <b>a los 2 días, a las 19:00</b> (si hoy es miércoles, el viernes a las 19:00), mencionándole: «¿Todo en orden? ¿Ya ha pagado? ¿Le quito los accesos o se los dejo? Actualízame de la situación».</li>
+                <li>Tarjeta a <b>Hecho</b>: el follow-up ya programado se encarga de volver a preguntar.</li>
               </ul>
             </li>
             <li><b>Si ya está pausado</b> (iba a pasar a recobro) y el closer dice que lo gestiona él:
               <ul>
                 <li>En Leads, <b>📊 Estado Recobro = «Closer trabajando»</b> (el «💼 Responsable Recobro» sale solo: el closer).</li>
-                <li>Programar un follow-up al closer <b>a los 5 días</b>, mencionándole: «¿Lo pasamos ya a recobro o lo has podido recuperar?».</li>
+                <li>Programar un follow-up al closer <b>a los 5 días, a las 19:00</b>, mencionándole: «¿Lo pasamos ya a recobro o lo has podido recuperar?».</li>
               </ul>
             </li>
             <li>Si no contesta, otro follow-up igual, y así hasta que conteste.</li>
