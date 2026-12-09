@@ -369,6 +369,10 @@ export default function Page() {
   const [modalMessages, setModalMessages] = useState([]);
   const [modalUsers, setModalUsers] = useState({});
   const [modalLoading, setModalLoading] = useState(false);
+  // modalStale: Slack no dejó leer el hilo y se enseña la copia de la última carga.
+  // modalError: código de Slack cuando no hay nada que enseñar (p. ej. 'ratelimited').
+  const [modalStale, setModalStale] = useState(false);
+  const [modalError, setModalError] = useState('');
   const [toast, setToast] = useState(null);
   const [undoAction, setUndoAction] = useState(null);
   const [lastSeenTs, setLastSeenTs] = useState(0);
@@ -746,6 +750,8 @@ export default function Page() {
             link: buildSlackLink(f.channel, f.ts, cfgRes?.team?.url),
             deepLink: buildSlackDeepLink(f.channel, f.ts, cfgRes?.team?.team_id),
             replyCount: replies.length,
+            // Copia del hilo para la ventana, por si luego Slack no deja leerlo.
+            threadMessages: msgs.length > 0 ? msgs : null,
           });
         } catch (err) {
           console.error('Error procesando hilo', tr && tr.f, err);
@@ -842,6 +848,7 @@ export default function Page() {
               replyCount: replies.length,
               isAviso: recIsAviso,
               recovered: true,
+              threadMessages: msgs,
             });
           } catch (err) {
             console.warn('Error recuperando hilo', r.id, err);
@@ -928,6 +935,8 @@ export default function Page() {
       setModalCase(c);
       setModalMessages(Array.isArray(c.dmMessages) ? c.dmMessages : []);
       setModalUsers(c.dmUsers || {});
+      setModalStale(false);
+      setModalError('');
       setModalLoading(false);
       persistPatchesRef.current && persistPatchesRef.current([
         { caseId: c.id, patch: { lastViewedTs: c.lastMessageTs } },
@@ -938,9 +947,20 @@ export default function Page() {
     setModalLoading(true);
     setModalMessages([]);
     setModalUsers({});
+    setModalStale(false);
+    setModalError('');
     try {
-      const r = await fetch(`/api/thread?channel=${c.channelId}&ts=${c.ts}`).then(r => r.json());
-      const msgs = Array.isArray(r.messages) ? r.messages : [];
+      // retry=1: si Slack pide frenar, el servidor espera y reintenta.
+      const r = await fetch(`/api/thread?channel=${c.channelId}&ts=${c.ts}&retry=1`).then(r => r.json());
+      let msgs = Array.isArray(r.messages) ? r.messages : [];
+      if (msgs.length === 0 && Array.isArray(c.threadMessages) && c.threadMessages.length > 0) {
+        // Slack no ha dejado leerlo (suele ser que va saturado justo después
+        // de cargar todos los hilos): se enseña la copia de la última carga.
+        msgs = c.threadMessages;
+        setModalStale(true);
+      } else if (msgs.length === 0) {
+        setModalError(/ratelimited/.test(String(r.slackError || '')) ? 'ratelimited' : 'error');
+      }
       setModalMessages(msgs);
       // Marcar como leído con el ts REAL del último mensaje del hilo
       // (post-fetch — así captura mensajes llegados después del último
@@ -1824,7 +1844,16 @@ export default function Page() {
               {modalLoading ? (
                 <div className="loading"><span className="spinner"></span> Cargando hilo…</div>
               ) : modalMessages.length === 0 ? (
-                <div className="empty">No se pudo cargar el hilo.</div>
+                <div className="empty">
+                  {modalError === 'ratelimited'
+                    ? 'Slack va saturado ahora mismo y no deja leer el hilo.'
+                    : 'No se pudo cargar el hilo.'}
+                  {!modalCase.isDm && (
+                    <div style={{ marginTop: 10 }}>
+                      <button className="btn" onClick={() => openModal(modalCase)}>Reintentar</button>
+                    </div>
+                  )}
+                </div>
               ) : modalMessages.map((m, i) => {
                 const uid = (m && m.user) || '';
                 const color = colorForUser(uid);
@@ -1839,6 +1868,9 @@ export default function Page() {
                   </div>
                 );
               })}
+              {modalStale && !modalLoading && (
+                <div className="modal-note">Slack va saturado ahora mismo: esto es el hilo tal como estaba al cargar el panel. Lo más nuevo está en «Abrir en Slack».</div>
+              )}
               {modalCase.isDm && (
                 <div className="modal-note">Aquí solo se ve lo último que te escribieron (y tu respuesta, si ya contestaste). La conversación completa está en Slack.</div>
               )}

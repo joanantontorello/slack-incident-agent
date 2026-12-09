@@ -4,21 +4,37 @@ import { slackFetch } from '../../lib/slack';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
+export const maxDuration = 30;
+
+// La ventana de un hilo pide ?retry=1: si Slack dice que vamos demasiado
+// rápido (ratelimited, típico justo después de que el panel lea todos los
+// hilos de golpe), se espera y se reintenta hasta 2 veces. Las lecturas en
+// bloque del panel no lo piden, para no atascarse.
+const RETRY_WAITS_MS = [2500, 4000];
+
+async function fetchReplies(channel, ts, retry) {
+  for (let i = 0; ; i++) {
+    try {
+      return await slackFetch('conversations.replies', { channel, ts, limit: 200 });
+    } catch (e) {
+      const rateLimited = /failed: ratelimited/.test(String((e && e.message) || e));
+      if (!retry || !rateLimited || i >= RETRY_WAITS_MS.length) throw e;
+      await new Promise(r => setTimeout(r, RETRY_WAITS_MS[i]));
+    }
+  }
+}
 
 export async function GET(request) {
   const url = new URL(request.url);
   const channel = url.searchParams.get('channel');
   const ts = url.searchParams.get('ts');
+  const retry = url.searchParams.get('retry') === '1';
   if (!channel || !ts) {
     return NextResponse.json({ error: 'channel and ts required' }, { status: 400 });
   }
 
   try {
-    const data = await slackFetch('conversations.replies', {
-      channel,
-      ts,
-      limit: 200,
-    });
+    const data = await fetchReplies(channel, ts, retry);
     return NextResponse.json({
       messages: (data.messages || []).map(m => ({
         ts: m.ts,
