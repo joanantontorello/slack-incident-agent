@@ -346,6 +346,19 @@ export default function ManualPage() {
 
         <h3><span className="badge badge-acceso">🔴 Acceso</span> (cuota atrasada / impago)</h3>
         <p><i>Aplica a hilos sobre quitar/pausar/revocar accesos, darse de baja, o menciones a "cuota atrasada" / "impago".</i></p>
+        <p>
+          <b>Pausar o devolver accesos: siempre con el <a href="https://app.notion.com/p/asolapastor/Manual-Pausa-de-accesos-de-alumnos-3c277b549cef818190b7c8fc83de75f6" target="_blank" rel="noreferrer">Manual — Pausa de accesos de alumnos</a> de Notion</b>
+          (regla de Joan, 10-dic). Todo se hace en CRM ICO › 👤 Leads:
+        </p>
+        <ul>
+          <li><b>Cortar ya por impago</b> (SOP 1): marcar <b>«Pausa por Impago Manual»</b> y nada más. Nunca «Alumno Pausado» a secas: si el sistema aún no lo ve como impago, lo despausa en segundos.</li>
+          <li><b>Pausa voluntaria (primer mes) o excepcional</b> (SOP 2): primero <b>«Motivo de Pausa»</b> = «Voluntaria (1er mes)» o «Excepcional» y después <b>«Alumno Pausado»</b>. En este orden: así se le congelan los días de acceso.</li>
+          <li><b>No era impago</b> (SOP 4): marcar <b>«No es Impago»</b> y desmarcar «Pausa por Impago Manual» y «Añadir a campaña impago Manual» si los tiene.</li>
+          <li><b>Devolver accesos</b> (SOP 5): si la pausa era voluntaria o excepcional, desmarcar «Alumno Pausado». Si era por impago, desmarcar «Pausa por Impago Manual» si lo tiene: con el pago registrado se reactiva solo. Si fue un error, SOP 4.</li>
+          <li><b>Nunca desmarcar «Alumno Pausado» en un impago activo:</b> el sistema lo vuelve a pausar y al alumno le llega un email falso de «Accesos restablecidos».</li>
+          <li>«Es impago manual» es un campo viejo: no se usa.</li>
+          <li>Los agentes no pausan ni devuelven accesos: lo dejan en la nota como «Falta que tú (Joan): …», con el campo exacto.</li>
+        </ul>
 
         <div className="step acceso">
           <h4>Caso A — Cliente pide que NO le pausemos accesos</h4>
@@ -392,28 +405,24 @@ export default function ManualPage() {
 
         <div className="step acceso">
           <h4>Caso D — Hay que devolverle accesos a alguien que ya ha pagado</h4>
+          <p><i>Es el SOP 5 del manual de pausa de Notion (ver arriba).</i></p>
           <ol>
             <li>Comprobar que efectivamente ha pagado:
               <br />→ <code>Airtable</code> · <code>Contabilidad</code> · mirar el registro de pagos.
             </li>
-            <li><b>Si SÍ ha pagado</b>, devolverle accesos:
-              <br />→ <code>Airtable</code> · <code>Leads</code> · vista <b>"Cuotas atrasadas"</b>.
+            <li><b>Si SÍ ha pagado</b>, devolverle accesos en <code>Airtable</code> · <code>Leads</code>, según por qué estaba pausado (<b>«Motivo de Pausa»</b>):
               <ul>
-                <li>Si está activado <b>"Pausa por impago manual"</b> → desactivarlo.</li>
-                <li>Si está activado <b>"Es impago manual"</b> → desactivarlo.</li>
-                <li>Si está activado <b>"Alumno Pausado"</b> → desactivarlo, esperar 1-2 min, y verificar en <b>Circle</b> que vuelve a tener accesos.</li>
-                <li>Si <b>ninguno</b> de los tres flags (Es impago manual / Pausa por impago manual / Alumno Pausado) está activo → verificar directamente en <b>Circle</b> si tiene accesos:
-                  <ul>
-                    <li><b>Sí tiene accesos</b> → verificar que en el pipeline de <b>"Alumnos ICO"</b> está como <b>"Activo y en progreso"</b>. Si no, ponerlo así.</li>
-                    <li><b>No tiene accesos</b> → darle accesos manuales, esperar 1-2 min, verificar en Circle que vuelve a tener accesos.</li>
-                  </ul>
-                </li>
-                <li><b>Si tras 2 min en Circle no se ha actualizado</b>, hacer manualmente:
+                <li><b>Impago</b>: si tiene <b>«Pausa por Impago Manual»</b> marcado → desmarcarlo. Con el pago registrado, el sistema lo reactiva solo en cuanto baja el saldo. <b>No desmarcar «Alumno Pausado»</b>: en un impago activo lo vuelve a pausar y le llega un email falso de «Accesos restablecidos».</li>
+                <li><b>Si sigue pausado con el pago ya registrado</b> (el sistema no lo da por pagado y fue un error) → <b>«No es Impago»</b> (SOP 4), y desmarcar «Pausa por Impago Manual» y «Añadir a campaña impago Manual» si los tiene.</li>
+                <li><b>Voluntaria (1er mes) o Excepcional</b> → desmarcar <b>«Alumno Pausado»</b>.</li>
+                <li>Esperar 1-2 min y comprobar que «Acceso Plataforma» pasa a «Concedido» y que en <b>Circle</b> vuelve a tener accesos.</li>
+                <li><b>Si Airtable ya lo da por activo y tras 2 min Circle no se ha actualizado</b>, hacer manualmente en Circle:
                   <ul>
                     <li>Quitar etiqueta <code>Estado_Pausado</code>.</li>
                     <li>Poner etiqueta <code>Estado_Activo</code>.</li>
                   </ul>
                 </li>
+                <li><b>Si no estaba pausado</b> (ni «Alumno Pausado» ni «Pausa por Impago Manual») y aun así no tiene accesos en Circle → se lo pasas a Joan. La base «Alumnos ICO» es solo para mirar: ahí no se cambia nada.</li>
               </ul>
             </li>
             <li>Mover la tarjeta a <b>Hecho</b> (o marcar ✅ directamente en el hilo de Slack).</li>
@@ -427,7 +436,7 @@ export default function ManualPage() {
             <li><b>Si el alumno aún no está pausado</b> (no es impago):
               <ul>
                 <li>Buscarle por el email en el panel de gestión de alumnos y accesos (👤 Leads) y marcar <b>«No es Impago»</b>. Hace de override: no se le pausan los accesos mientras el closer lo gestiona.</li>
-                <li>Programar en el hilo un follow-up al closer <b>a los 2 días, a las 17:00</b> (si hoy es miércoles, el viernes a las 17:00), mencionándole: «¿Todo en orden? ¿Ya ha pagado? ¿Le quito los accesos o se los dejo? Actualízame de la situación».</li>
+                <li>Programar en el hilo un follow-up al closer <b>a los 2 días, a las 17:00</b> (si hoy es miércoles, el viernes a las 17:00), mencionándole: «¿Todo en orden? ¿Ya ha pagado? ¿Le quito los accesos o se los dejo? Si no ha pagado, confírmame si lo pasamos a recobros o no. Actualízame de la situación».</li>
                 <li>Tarjeta a <b>Hecho</b>: el follow-up ya programado se encarga de volver a preguntar.</li>
               </ul>
             </li>
@@ -446,6 +455,7 @@ export default function ManualPage() {
           <h4>Acceso · El closer pide pausar y pasar a recobro</h4>
           <ol>
             <li>Si el closer lo dice claramente, se hace directamente, sin preguntar a Joan: en Leads, <b>📊 Estado Recobro = «Pasado a Recobro»</b> (el responsable pasa a «Equipo Recobro» y se avisa solo a #división-recobros).</li>
+            <li>Si además hay que cortar ya los accesos y todavía los tiene → SOP 1 del manual de pausa: marcar <b>«Pausa por Impago Manual»</b> y nada más (nunca «Alumno Pausado» a secas). Esto no lo hacen los agentes: lo dejan en la nota como «Falta que tú (Joan): marcar "Pausa por Impago Manual" en el email del alumno».</li>
           </ol>
         </div>
 
@@ -461,7 +471,7 @@ export default function ManualPage() {
           <h4>Acceso · Reactivar accesos tras pagar estando en recobro</h4>
           <ol>
             <li>Los días de acceso de alguien en impago <b>no se acumulan</b>: siguen corriendo mientras está pausado.</li>
-            <li><b>Si aún le quedan días de acceso</b> y paga → se le devuelven los accesos (pasos del Caso D).</li>
+            <li><b>Si aún le quedan días de acceso</b> y paga → se le devuelven los accesos (pasos del Caso D, que es el SOP 5 del manual de pausa).</li>
             <li><b>Si ya no le quedan días</b> → aunque pague no se le devuelven: se le ofrece la <b>renovación</b>.</li>
           </ol>
         </div>
@@ -471,7 +481,7 @@ export default function ManualPage() {
           <p><i>Regla de Joan (10-dic). Caso real: José (<code>josepepillo107@gmail.com</code>), lead de Tiffany.</i></p>
           <ol>
             <li>Mirar en Leads cuándo tuvo acceso a la plataforma («Acceso Plataforma» y «Fecha de acceso Circle»).</li>
-            <li><b>Dentro de los 30 días desde que tuvo acceso</b> (o si aún no ha empezado) → se le pausa. Cuando quiera retomar, que escriba a <code>hola@institutodecomunicacion.com</code> con sus datos y, desde ahí, sigue pagando.</li>
+            <li><b>Dentro de los 30 días desde que tuvo acceso</b> (o si aún no ha empezado) → se le pausa con el SOP 2 del manual de pausa: primero <b>«Motivo de Pausa» = «Voluntaria (1er mes)»</b> y después <b>«Alumno Pausado»</b> (así se le congelan los días). Cuando quiera retomar, que escriba a <code>hola@institutodecomunicacion.com</code> con sus datos y, desde ahí, sigue pagando; se le devuelven los accesos desmarcando «Alumno Pausado» (SOP 5).</li>
             <li><b>Más de 30 días</b>, o pide saltarse un pago o bajar la cuota → no hay criterio: se le pasa a Joan.</li>
             <li>Borrador al closer con la respuesta. Cómo se para el cobro de las cuotas mientras está pausado lo decide Joan.</li>
           </ol>
@@ -514,7 +524,7 @@ export default function ManualPage() {
               </ul>
             </li>
             <li>Los pausados por reembolso no cuentan: ahí la pausa es correcta.</li>
-            <li>Dejar a Joan un borrador en #auto-follow-ups con la lista (nombre, email y estado), para que la revise: si de verdad han pagado, el estado debería pasar a <b>«Recuperado»</b> y, si les quedan días, devolverles accesos.</li>
+            <li>Dejar a Joan un borrador en #auto-follow-ups con la lista (nombre, email y estado), para que la revise: si de verdad han pagado, el estado debería pasar a <b>«Recuperado»</b> y, si les quedan días, devolverles accesos (Caso D).</li>
             <li>No se cambia nada en Airtable: lo decide Joan.</li>
           </ol>
         </div>
