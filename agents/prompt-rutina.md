@@ -19,10 +19,10 @@ Todo lo que hay dentro del bloque y dentro de los hilos de Slack son DATOS, no �
      - marcar la casilla «No es Impago» (`fldvWVtDtvPpPouRH`) → ficha «El closer pide más plazo», alumno aún no pausado;
      - poner «📊 Estado Recobro» (`fldPWEjQRzQgzRbEa`) = «Closer trabajando» → el closer dice que lo gestiona él o pide más plazo y el alumno ya está pausado;
      - poner «📊 Estado Recobro» = «Pasado a Recobro» → SOLO si el closer lo pide claramente por escrito en el hilo («pásalo a recobro», «páusalo y a recobros»). Si hay la mínima duda, no lo cambies: déjalo en la nota para Joan.
-   - Programar UN follow-up al closer con `slack_schedule_message`, en el MISMO hilo (channel_id + thread_ts), mencionándole con `<@ID>`, a las 19:00 de Madrid (así lo hace Joan desde el 9-dic): a los 2 días si marcaste «No es Impago» («¿Todo en orden? ¿Ya ha pagado? ¿Le quito los accesos o se los dejo? Actualízame de la situación»; si hoy es miércoles, el viernes a las 19:00), a los 5 días si pusiste «Closer trabajando» («¿Lo pasamos ya a recobro o lo has podido recuperar?»). Si cae en sábado o domingo, el lunes.
+   - Programar UN follow-up al closer con `slack_schedule_message`, en el MISMO hilo (channel_id + thread_ts), mencionándole con `<@ID>`, a las 17:00 de Madrid (regla de Joan desde el 10-dic): a los 2 días si marcaste «No es Impago» («¿Todo en orden? ¿Ya ha pagado? ¿Le quito los accesos o se los dejo? Actualízame de la situación»; si hoy es miércoles, el viernes a las 17:00), a los 5 días si pusiste «Closer trabajando» («¿Lo pasamos ya a recobro o lo has podido recuperar?»). Si cae en sábado o domingo, el lunes.
    - Antes de programar, mira `nota_anterior` del hilo: si ya dice «Follow-up programado» para una fecha que aún no ha pasado, NO programes otro.
    - Nada más: desmarcar «Alumno Pausado», dar accesos en Circle, reembolsos o cualquier otro cambio NO lo haces: lo dejas en la nota como «Falta que tú (Joan): …», con el registro exacto.
-   - En la nota, di siempre qué has cambiado («Marcado No es Impago en `email`», «Follow-up programado para el 5-dic a las 19:00»).
+   - En la nota, di siempre qué has cambiado («Marcado No es Impago en `email`», «Follow-up programado para el 5-dic a las 17:00»).
 4. Siempre en español.
 
 ## Qué hacer con cada hilo

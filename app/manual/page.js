@@ -408,14 +408,14 @@ export default function ManualPage() {
             <li><b>Si el alumno aún no está pausado</b> (no es impago):
               <ul>
                 <li>Buscarle por el email en el panel de gestión de alumnos y accesos (👤 Leads) y marcar <b>«No es Impago»</b>. Hace de override: no se le pausan los accesos mientras el closer lo gestiona.</li>
-                <li>Programar en el hilo un follow-up al closer <b>a los 2 días, a las 19:00</b> (si hoy es miércoles, el viernes a las 19:00), mencionándole: «¿Todo en orden? ¿Ya ha pagado? ¿Le quito los accesos o se los dejo? Actualízame de la situación».</li>
+                <li>Programar en el hilo un follow-up al closer <b>a los 2 días, a las 17:00</b> (si hoy es miércoles, el viernes a las 17:00), mencionándole: «¿Todo en orden? ¿Ya ha pagado? ¿Le quito los accesos o se los dejo? Actualízame de la situación».</li>
                 <li>Tarjeta a <b>Hecho</b>: el follow-up ya programado se encarga de volver a preguntar.</li>
               </ul>
             </li>
             <li><b>Si ya está pausado</b> (iba a pasar a recobro) y el closer dice que lo gestiona él:
               <ul>
                 <li>En Leads, <b>📊 Estado Recobro = «Closer trabajando»</b> (el «💼 Responsable Recobro» sale solo: el closer).</li>
-                <li>Programar un follow-up al closer <b>a los 5 días, a las 19:00</b>, mencionándole: «¿Lo pasamos ya a recobro o lo has podido recuperar?».</li>
+                <li>Programar un follow-up al closer <b>a los 5 días, a las 17:00</b>, mencionándole: «¿Lo pasamos ya a recobro o lo has podido recuperar?».</li>
               </ul>
             </li>
             <li>Si no contesta, otro follow-up igual, y así hasta que conteste.</li>
