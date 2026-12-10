@@ -229,6 +229,13 @@ export default function ManualPage() {
           contestado) se mandan a los agentes de Claude, que trabajan en la nube
           (aunque cierres el ordenador).
         </p>
+        <p>
+          <b>Desde el 10-dic también van los avisos de un bot que ya ha contestado alguien del equipo</b>
+          (por ejemplo, «⚠️ Cuota atrasada» del Asistente de ICO y el closer responde «Me pongo en contacto»),
+          aunque no te mencionen y la IA no los marque como tuyos. Van una vez por cada respuesta nueva, si es
+          de los últimos 7 días. Caso real: Oscar (<code>monroytellez.oscar@gmail.com</code>), que antes se
+          quedaba sin tocar porque el hilo era del closer.
+        </p>
         <ul>
           <li>Leen el hilo entero y deciden qué caso de este manual es.</li>
           <li>Comprueban en Airtable lo que pide el protocolo (pagos, cuotas atrasadas, casillas, enlaces de pago). Solo leen, salvo tres cosas que Joan les dejó hacer solos (3-dic): marcar «No es Impago», poner «📊 Estado Recobro» en «Closer trabajando» o «Pasado a Recobro» cuando el closer lo pide claramente, y programar el follow-up al closer en su hilo. Todo lo que cambian sale en la nota de la tarjeta.</li>

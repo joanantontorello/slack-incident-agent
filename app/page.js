@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback, useRef } from 'react';
+import { selectForAgents, isAvisoRespondido } from './lib/agent-select';
 
 const STORAGE_KEY = 'pipeline_incidencias_v1';
 
@@ -746,6 +747,8 @@ export default function Page() {
             category: categorize(allText),
             waitingForMe,
             checkedByMe,
+            // Aviso de un bot que ya ha contestado alguien del equipo → a los agentes.
+            avisoRespondido: isAvisoRespondido(root, replies, myId),
             isAviso: f.channelFilter === 'avisos',
             link: buildSlackLink(f.channel, f.ts, cfgRes?.team?.url),
             deepLink: buildSlackDeepLink(f.channel, f.ts, cfgRes?.team?.team_id),
@@ -843,6 +846,7 @@ export default function Page() {
               category: categorize(allText),
               waitingForMe,
               checkedByMe,
+              avisoRespondido: isAvisoRespondido(root, replies, myId),
               link: buildSlackLink(r.channel, r.ts, cfgRes?.team?.url),
               deepLink: buildSlackDeepLink(r.channel, r.ts, cfgRes?.team?.team_id),
               replyCount: replies.length,
@@ -1165,23 +1169,10 @@ export default function Page() {
     try {
       const fresh = await fetchServerState();
       const sc = (fresh && fresh.enabled ? fresh.cases : stateRef.current.cases) || {};
-      // Los que la IA marca como tuyos y los de «Espera mi respuesta»
-      // (mismo criterio que selectForAgents en app/lib/agents.js).
-      const isEJ = (c) => (sc[c.id] || {}).aiVerdict === 'ESPERA_JOAN';
-      const toAgents = cases.filter(c => {
-        if (c.isDm) return false;
-        const s = sc[c.id] || {};
-        const st = s.status || 'todo';
-        if (s.archived || st === 'done') return false;
-        if (s.aiVerdict !== 'ESPERA_JOAN' && !c.waitingForMe) return false;
-        if (s.agentAt) {
-          const lastMsgMs = c.lastMessageTs ? parseFloat(c.lastMessageTs) * 1000 : 0;
-          const recent = Date.now() - s.agentAt < 20 * 60 * 60 * 1000;
-          if (recent && lastMsgMs <= s.agentAt) return false; // ya trabajado y sin novedades
-        }
-        return true;
-      }).sort((a, b) => (isEJ(b) - isEJ(a)) || ((b.lastMessageTs || 0) - (a.lastMessageTs || 0)))
-        .slice(0, 15);
+      // Los que la IA marca como tuyos, los de «Espera mi respuesta» y los
+      // avisos de un bot que ya ha contestado alguien del equipo. Es la misma
+      // función que usa la revisión automática (app/lib/agent-select.js).
+      const toAgents = selectForAgents(cases, sc);
       // Privados con un mensaje sin contestar de los últimos 4 días que los
       // agentes aún no han visto (mismo criterio que selectDmsForAgents).
       const minDmTs = Date.now() / 1000 - 4 * 86400;

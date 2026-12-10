@@ -7,6 +7,7 @@ import { slackFetch, getActiveChannels, getMyUserId, getAutoDoneUserIds, hasUser
 import { getState, applyPatches } from './kv';
 import { analyzeMany } from './classify';
 import { isAgentsConfigured, selectForAgents, selectDmsForAgents, launchAgents, DM_AGENT_DAYS } from './agents';
+import { isAvisoRespondido } from './agent-select';
 import { scanWaitingDms } from './dms';
 
 const DAYS = 14;
@@ -63,6 +64,8 @@ function buildCase(channelId, ts, msgs, { myId, autoDoneIds, teamUrl, filter, ro
     link: teamUrl ? `${teamUrl.replace(/\/$/, '')}/archives/${channelId}/p${String(ts).replace('.', '')}` : '',
     checkedByMe,
     waitingForMe,
+    // Aviso de un bot que ya ha contestado alguien del equipo → a los agentes.
+    avisoRespondido: isAvisoRespondido(root, reps, myId),
     isAviso,
     lastTs: lastMsg.ts || ts,
   };
@@ -148,7 +151,12 @@ export async function runSweep(origin, { dry = false } = {}) {
     dmError = 'sin token de usuario';
   }
   if (dry) {
-    return { dry: true, threads: cases.length, pending: pending.length, dmsWaiting: waitingDms.length, dmError, agentsConfigured: isAgentsConfigured(), ms: Date.now() - started };
+    // Cuántos hilos irían ahora a los agentes (con las clasificaciones que ya hay) y cuántos de ellos son avisos respondidos.
+    const preview = selectForAgents(cases, sc);
+    return {
+      dry: true, threads: cases.length, pending: pending.length, dmsWaiting: waitingDms.length, dmError, agentsConfigured: isAgentsConfigured(),
+      agentesPreview: preview.length, avisosRespondidosPreview: preview.filter(c => c.avisoRespondido).length, ms: Date.now() - started,
+    };
   }
 
   // 3. Los que Joan ya marcó con ✅ en Slack → Hecho

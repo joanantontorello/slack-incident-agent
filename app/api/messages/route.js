@@ -30,6 +30,7 @@ export async function GET(request) {
         messages: (data.messages || []).map(m => ({
           ts: m.ts,
           user: m.user || m.bot_id || 'unknown',
+          bot: Boolean(m.bot_id),
           username: m.username || null,
           text: m.text || '',
           reply_count: m.reply_count || 0,

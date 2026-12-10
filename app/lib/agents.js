@@ -1,5 +1,6 @@
 import { applyPatches, getState } from './kv';
 import { slackFetch, getMyUserId } from './slack';
+import { selectForAgents, MAX_AGENT_CASES } from './agent-select';
 // Agentes de incidencias: el botón «Revisar con IA» arranca una rutina de
 // Claude Code en la nube (claude.ai/code/routines) y le pasa los hilos que
 // esperan a Joan. La rutina lee cada hilo, mira Airtable, deja la respuesta
@@ -127,7 +128,6 @@ export async function fireRoutine(text) {
 
 const LOG_KEY = 'pipeline-agent-log';
 const LOG_MAX = 3000;
-const MAX_AGENT_CASES = 15;
 // Privados de Joan: aparte de los hilos, como mucho 8 por envío, solo los que
 // tienen un mensaje sin contestar de los últimos 4 días (el lunes cubre el
 // fin de semana) y que los agentes no han visto todavía.
@@ -135,32 +135,9 @@ export const MAX_AGENT_DMS = 8;
 export const DM_AGENT_DAYS = 4;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// Qué hilos se mandan a los agentes: los que la IA marca como «te espera a
-// ti» (ESPERA_JOAN) y los de «Espera mi respuesta» (mencionan a Joan y aún
-// no ha contestado). Nunca privados, hechos ni archivados, y no se repiten
-// en 20 h si no hay mensajes nuevos. Primero los ESPERA_JOAN, luego los más
-// recientes.
-// cases: [{ id, isDm, waitingForMe, lastMessageTs (segundos) }], stateCases: estado KV.
-export function selectForAgents(cases, stateCases) {
-  return cases.filter(c => {
-    if (c.isDm) return false;
-    const s = stateCases[c.id] || {};
-    const st = s.status || 'todo';
-    if (s.archived || st === 'done') return false;
-    if (s.aiVerdict !== 'ESPERA_JOAN' && !c.waitingForMe) return false;
-    if (s.agentAt) {
-      const lastMsgMs = c.lastMessageTs ? parseFloat(c.lastMessageTs) * 1000 : 0;
-      const recent = Date.now() - s.agentAt < 20 * 60 * 60 * 1000;
-      if (recent && lastMsgMs <= s.agentAt) return false;
-    }
-    return true;
-  }).sort((a, b) => {
-    const ea = (stateCases[a.id] || {}).aiVerdict === 'ESPERA_JOAN' ? 1 : 0;
-    const eb = (stateCases[b.id] || {}).aiVerdict === 'ESPERA_JOAN' ? 1 : 0;
-    if (ea !== eb) return eb - ea;
-    return (b.lastMessageTs || 0) - (a.lastMessageTs || 0);
-  }).slice(0, MAX_AGENT_CASES);
-}
+// Qué hilos se mandan a los agentes: está en agent-select.js, compartido con
+// el botón del panel. Se reexporta aquí para la revisión automática.
+export { selectForAgents };
 
 // Privados que van a los agentes (Joan lo pidió el 7-dic-2026: «revisa mis
 // DMs siempre»). La tarjeta del panel es «dm:<canal>». Un privado vuelve a

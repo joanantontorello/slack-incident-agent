@@ -39,6 +39,8 @@ export async function GET(request) {
       messages: (data.messages || []).map(m => ({
         ts: m.ts,
         user: m.user || m.bot_id || 'unknown',
+        // Los avisos de un bot (Asistente de ICO) traen también `user`: sin esto no se distinguen de una persona.
+        bot: Boolean(m.bot_id),
         username: m.username || null,
         text: m.text || '',
         reactions: (m.reactions || []).map(r => ({ name: r.name, count: r.count, users: r.users || [] })),
