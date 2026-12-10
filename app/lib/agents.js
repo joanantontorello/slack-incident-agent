@@ -1,6 +1,6 @@
 import { applyPatches, getState } from './kv';
 import { slackFetch, getMyUserId } from './slack';
-import { selectForAgents, MAX_AGENT_CASES } from './agent-select';
+import { selectForAgents, MAX_AGENT_CASES, AGENT_REASONS } from './agent-select';
 // Agentes de incidencias: el botón «Revisar con IA» arranca una rutina de
 // Claude Code en la nube (claude.ai/code/routines) y le pasa los hilos que
 // esperan a Joan. La rutina lee cada hilo, mira Airtable, deja la respuesta
@@ -213,6 +213,8 @@ export async function launchAgents(requestOrigin, rawCases, { source = 'botón' 
       link: String(c.link || ''),
       channelName: String(c.channelName || ''),
       title: String(c.title || '').replace(/[\r\n|]+/g, ' ').slice(0, 140),
+      // Por qué va a los agentes (agent-select.js): en_progreso, por_revisar_antigua… cambian lo que tienen que mirar.
+      motivo: AGENT_REASONS.includes(c.motivo) ? c.motivo : '',
     }));
   // Revisión semanal de «saldo 0 en recobro»: solo en la revisión automática del lunes.
   const madridDay = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Madrid', weekday: 'short' }).format(new Date());
@@ -252,7 +254,7 @@ export async function launchAgents(requestOrigin, rawCases, { source = 'botón' 
     '',
     'HILOS:',
     ...(threadCases.length ? [] : ['(ninguno)']),
-    ...threadCases.map((c, i) => `${i + 1}. caseId=${c.caseId} | canal=${c.channelId} (#${c.channelName}) | thread_ts=${c.ts} | enlace=${c.link} | ya_tiene_borrador=${c.hasDraft ? 'sí' : 'no'} | nota_anterior=${c.prevNote || '(ninguna)'} | título: ${c.title}`),
+    ...threadCases.map((c, i) => `${i + 1}. caseId=${c.caseId} | canal=${c.channelId} (#${c.channelName}) | thread_ts=${c.ts} | enlace=${c.link} | motivo=${c.motivo || 'normal'} | ya_tiene_borrador=${c.hasDraft ? 'sí' : 'no'} | nota_anterior=${c.prevNote || '(ninguna)'} | título: ${c.title}`),
     '',
     'PRIVADOS (DMs de Joan con un mensaje sin contestar):',
     ...(dmCases.length ? [] : ['(ninguno)']),

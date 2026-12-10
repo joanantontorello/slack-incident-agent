@@ -236,6 +236,18 @@ export default function ManualPage() {
           de los últimos 7 días. Caso real: Oscar (<code>monroytellez.oscar@gmail.com</code>), que antes se
           quedaba sin tocar porque el hilo era del closer.
         </p>
+        <p>
+          <b>Tarjetas acumuladas (desde el 10-dic por la tarde).</b> Detrás de las urgentes van también las
+          tarjetas de <b>En progreso</b> que los agentes no han visto nunca o que tienen mensajes nuevos, y las
+          que ya revisaron hace más de 3 días. También las de <b>Por revisar</b> de hace más de 14 días que
+          nunca han visto. Van las más antiguas primero, 15 por pulsación: si hay muchas, pulsa otra vez o
+          espera a la revisión de las 16:00.
+        </p>
+        <ul>
+          <li>En estas, el agente mira sobre todo si <b>ya está resuelto por otro lado</b>: alguien del equipo dice que está hecho, el pago está registrado, los accesos ya están dados o quitados, el reembolso ya se hizo o el CRM ya lo refleja.</li>
+          <li>Si está resuelto, pasa la tarjeta a <b>Hecho</b> con ✅ y deja la nota «Resuelto: …» con la prueba.</li>
+          <li>Si no, deja la nota «Pendiente: …» con qué falta y de quién. Normalmente sin borrador.</li>
+        </ul>
         <ul>
           <li>Leen el hilo entero y deciden qué caso de este manual es.</li>
           <li>Comprueban en Airtable lo que pide el protocolo (pagos, cuotas atrasadas, casillas, enlaces de pago). Solo leen, salvo tres cosas que Joan les dejó hacer solos (3-dic): marcar «No es Impago», poner «📊 Estado Recobro» en «Closer trabajando» o «Pasado a Recobro» cuando el closer lo pide claramente, y programar el follow-up al closer en su hilo. Todo lo que cambian sale en la nota de la tarjeta.</li>
@@ -628,9 +640,10 @@ export default function ManualPage() {
 
         <h2>Recordatorio operativo</h2>
         <div className="callout ok">
-          🔁 <b>Revisar las tarjetas en "En progreso" cada 2-3 días</b> para
-          asegurarse de que no se quedan paradas (follow up al cliente, al closer,
-          o cerrar si ya está resuelto).
+          🔁 <b>Tarjetas en "En progreso":</b> los agentes las repasan solos (las que no han visto, en cada
+          pasada; las ya revisadas, cada 3 días) y cierran las que ya están resueltas. En el resto dejan
+          «Pendiente: …». Mira esas notas cada 2-3 días para que no se queden paradas (follow up al
+          cliente, al closer, o cerrar).
         </div>
 
         <h2>Preguntas frecuentes</h2>

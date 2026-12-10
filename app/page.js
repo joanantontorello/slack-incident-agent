@@ -1169,9 +1169,11 @@ export default function Page() {
     try {
       const fresh = await fetchServerState();
       const sc = (fresh && fresh.enabled ? fresh.cases : stateRef.current.cases) || {};
-      // Los que la IA marca como tuyos, los de «Espera mi respuesta» y los
-      // avisos de un bot que ya ha contestado alguien del equipo. Es la misma
-      // función que usa la revisión automática (app/lib/agent-select.js).
+      // Los que la IA marca como tuyos, los de «Espera mi respuesta», los
+      // avisos de un bot que ya ha contestado alguien del equipo y, detrás,
+      // las tarjetas acumuladas en «En progreso» (y las de «Por revisar» muy
+      // antiguas), 15 por pulsación. Es la misma función que usa la revisión
+      // automática (app/lib/agent-select.js).
       const toAgents = selectForAgents(cases, sc);
       // Privados con un mensaje sin contestar de los últimos 4 días que los
       // agentes aún no han visto (mismo criterio que selectDmsForAgents).
@@ -1195,7 +1197,7 @@ export default function Page() {
             cases: [
               ...toAgents.map(c => ({
                 channelId: c.channelId, ts: c.ts, link: c.link,
-                channelName: channelLabel(c.channelId), title: c.title,
+                channelName: channelLabel(c.channelId), title: c.title, motivo: c.agentReason,
               })),
               ...dmsToAgents.map(c => ({
                 isDm: true, caseId: c.id, channelId: c.channelId,

@@ -7,7 +7,7 @@ import { slackFetch, getActiveChannels, getMyUserId, getAutoDoneUserIds, hasUser
 import { getState, applyPatches } from './kv';
 import { analyzeMany } from './classify';
 import { isAgentsConfigured, selectForAgents, selectDmsForAgents, launchAgents, DM_AGENT_DAYS } from './agents';
-import { isAvisoRespondido } from './agent-select';
+import { isAvisoRespondido, agentQueueStats } from './agent-select';
 import { scanWaitingDms } from './dms';
 
 const DAYS = 14;
@@ -152,10 +152,12 @@ export async function runSweep(origin, { dry = false } = {}) {
   }
   if (dry) {
     // Cuántos hilos irían ahora a los agentes (con las clasificaciones que ya hay) y cuántos de ellos son avisos respondidos.
+    // agentes: toda la cola (no solo este envío), cuántos envíos de 15 hacen falta y cuántas tarjetas hay en «En progreso» por antigüedad.
     const preview = selectForAgents(cases, sc);
     return {
       dry: true, threads: cases.length, pending: pending.length, dmsWaiting: waitingDms.length, dmError, agentsConfigured: isAgentsConfigured(),
-      agentesPreview: preview.length, avisosRespondidosPreview: preview.filter(c => c.avisoRespondido).length, ms: Date.now() - started,
+      agentesPreview: preview.length, avisosRespondidosPreview: preview.filter(c => c.avisoRespondido).length,
+      agentes: agentQueueStats(cases, sc), ms: Date.now() - started,
     };
   }
 
@@ -203,7 +205,7 @@ export async function runSweep(origin, { dry = false } = {}) {
       try {
         const r = await launchAgents(origin, [
           ...toAgents.map(c => ({
-            channelId: c.channelId, ts: c.ts, link: c.link, channelName: names[c.channelId] || c.channelId, title: c.title,
+            channelId: c.channelId, ts: c.ts, link: c.link, channelName: names[c.channelId] || c.channelId, title: c.title, motivo: c.agentReason,
           })),
           ...dmsToAgents,
         ], { source: 'revisión automática' });
