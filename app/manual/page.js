@@ -284,6 +284,18 @@ export default function ManualPage() {
         </div>
 
         <div className="step reembolso">
+          <h4>Reembolso · Desistimiento dentro de los 14 días (aunque ya haya empezado el curso)</h4>
+          <p><i>Regla de Joan (10-dic). Caso real: Laura Torres (<code>lauratorresvillanueva3@gmail.com</code>).</i></p>
+          <ol>
+            <li>Mirar en Airtable › 💵 Pagos todos sus pagos: ¿alguno es una <b>reserva</b>?</li>
+            <li><b>Sin reserva</b> → se le devuelve todo lo que pagó.</li>
+            <li><b>Con reserva</b> → se le devuelve todo menos la reserva (las reservas no son reembolsables).</li>
+            <li>La señal de 50 € de la lista prioritaria no es una reserva: va por su ficha (abajo).</li>
+            <li>Borrador a <b>Sílvia</b> en el hilo con el importe exacto y el porqué. Ella hace el reembolso y le contesta por email.</li>
+          </ol>
+        </div>
+
+        <div className="step reembolso">
           <h4>Reembolso · Señal de 50 € de lista prioritaria (o llamada prioritaria, es lo mismo)</h4>
           <p><i>La señal de 50 € que se pagó para reservar la llamada de admisión (normalmente por Whop).</i></p>
           <ol>
@@ -448,6 +460,17 @@ export default function ManualPage() {
         </div>
 
         <div className="step acceso">
+          <h4>Acceso · El alumno pide pausar (ahora no puede seguir)</h4>
+          <p><i>Regla de Joan (10-dic). Caso real: José (<code>josepepillo107@gmail.com</code>), lead de Tiffany.</i></p>
+          <ol>
+            <li>Mirar en Leads cuándo tuvo acceso a la plataforma («Acceso Plataforma» y «Fecha de acceso Circle»).</li>
+            <li><b>Dentro de los 30 días desde que tuvo acceso</b> (o si aún no ha empezado) → se le pausa. Cuando quiera retomar, que escriba a <code>hola@institutodecomunicacion.com</code> con sus datos y, desde ahí, sigue pagando.</li>
+            <li><b>Más de 30 días</b>, o pide saltarse un pago o bajar la cuota → no hay criterio: se le pasa a Joan.</li>
+            <li>Borrador al closer con la respuesta. Cómo se para el cobro de las cuotas mientras está pausado lo decide Joan.</li>
+          </ol>
+        </div>
+
+        <div className="step acceso">
           <h4>Acceso · Alumno en recobro dice que debe menos de lo que pone</h4>
           <p><i>Lo revisa Joan, pero se le deja adelantado.</i></p>
           <ol>
@@ -517,7 +540,6 @@ export default function ManualPage() {
           <p>
             Se le dejan a Joan, sin borrador: revisión de un formulario nuevo, cambio de proveedor de correo,
             por qué un caso pasó a recobro, encargos sobre alumnos, avisos en copia sin petición.
-            <b> Desistimiento con el curso ya empezado:</b> aún no hay criterio (lo tiene que confirmar Adrià).
           </p>
         </div>
 
@@ -555,6 +577,7 @@ export default function ManualPage() {
         <div className="step otro">
           <h4>Auto follow-up · Copia de seguridad mensual de GetResponse</h4>
           <p><i>Aviso «Còpia de Seguridad Mensual Get Response» (primer lunes de mes).</i></p>
+          <p><b>Ya no se hace (10-dic): GetResponse se cerró y los contactos ya están guardados. Este aviso se ignora y la tarjeta va a Hecho, sin borrador.</b> Se deja el método por si vuelve a hacer falta.</p>
           <ol>
             <li>La copia la hace Claude en el ordenador de Joan, por la API de GetResponse (solo lee): el CSV <code>Backup_Newsletter_AAAAMMDD</code> con todos los contactos queda en Descargas. Basta con decirle «haz la copia de GetResponse».</li>
             <li>Joan arrastra ese archivo a la carpeta de copias de Drive (la del enlace del aviso).</li>
