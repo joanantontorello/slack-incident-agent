@@ -466,7 +466,15 @@ export default function ManualPage() {
         <div className="step acceso">
           <h4>Acceso · El closer pide pausar y pasar a recobro</h4>
           <ol>
-            <li>Si el closer lo dice claramente, se hace directamente, sin preguntar a Joan: en Leads, <b>📊 Estado Recobro = «Pasado a Recobro»</b> (el responsable pasa a «Equipo Recobro» y se avisa solo a #división-recobros).</li>
+            <li>Si el closer pide pasarlo a recobro, se pasa, sin preguntar a Joan. <b>Antes</b>, revisar sus <b>💵 Pagos</b> para que el saldo pendiente salga bien (regla de Joan, 11-dic):
+              <ul>
+                <li>Todos los pagos deben llevar el mismo <b>«Programa y Tarifa»</b>. Si es «Personalizado», también el mismo «Programa (manual)» y «Valor del ticket».</li>
+                <li>Si alguno es distinto o está vacío, manda el del <b>último pago</b>: se ajustan todos los anteriores a ese.</li>
+                <li>Después, mirar que «💶 Saldo pendiente (€)» tiene sentido.</li>
+                <li>Caso real: Joaquín (<code>lamasjoaquin234@gmail.com</code>), 11-dic. Su reserva de 50 € no tenía tarifa: se le puso «ICO LATAM - 1300€», como su cuota. Saldo: 850 €.</li>
+              </ul>
+            </li>
+            <li>Luego, en Leads, <b>📊 Estado Recobro = «Pasado a Recobro»</b> (el responsable pasa a «Equipo Recobro» y se avisa solo a #división-recobros).</li>
             <li>Si además hay que cortar ya los accesos y todavía los tiene → SOP 1 del manual de pausa: marcar <b>«Pausa por Impago Manual»</b> y nada más (nunca «Alumno Pausado» a secas). Esto no lo hacen los agentes: lo dejan en la nota como «Falta que tú (Joan): marcar "Pausa por Impago Manual" en el email del alumno».</li>
           </ol>
         </div>
